@@ -1,22 +1,20 @@
 {
   "version": 2,
-  "dgSpecHash": "toNWOfM/ynQ=",
+  "dgSpecHash": "R28VqZGRSII=",
   "success": true,
   "projectFilePath": "D:\\Works\\LanMaster\\LanControlWpf\\LanControlWpf.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\MoregetWYC\\.nuget\\packages\\materialdesigncolors\\5.3.2\\materialdesigncolors.5.3.2.nupkg.sha512",
     "C:\\Users\\MoregetWYC\\.nuget\\packages\\materialdesignthemes\\5.3.2\\materialdesignthemes.5.3.2.nupkg.sha512",
-    "C:\\Users\\MoregetWYC\\.nuget\\packages\\microsoft.xaml.behaviors.wpf\\1.1.77\\microsoft.xaml.behaviors.wpf.1.1.77.nupkg.sha512"
+    "C:\\Users\\MoregetWYC\\.nuget\\packages\\microsoft.xaml.behaviors.wpf\\1.1.77\\microsoft.xaml.behaviors.wpf.1.1.77.nupkg.sha512",
+    "C:\\Users\\MoregetWYC\\.nuget\\packages\\mono.nat\\3.0.0\\mono.nat.3.0.0.nupkg.sha512",
+    "C:\\Users\\MoregetWYC\\.nuget\\packages\\monotorrent\\3.0.2\\monotorrent.3.0.2.nupkg.sha512",
+    "C:\\Users\\MoregetWYC\\.nuget\\packages\\reusabletasks\\4.0.0\\reusabletasks.4.0.0.nupkg.sha512",
+    "C:\\Users\\MoregetWYC\\.nuget\\packages\\standardsocketshttphandler\\2.2.0.4\\standardsocketshttphandler.2.2.0.4.nupkg.sha512",
+    "C:\\Users\\MoregetWYC\\.nuget\\packages\\system.buffers\\4.4.0\\system.buffers.4.4.0.nupkg.sha512",
+    "C:\\Users\\MoregetWYC\\.nuget\\packages\\system.memory\\4.5.1\\system.memory.4.5.1.nupkg.sha512",
+    "C:\\Users\\MoregetWYC\\.nuget\\packages\\system.numerics.vectors\\4.4.0\\system.numerics.vectors.4.4.0.nupkg.sha512",
+    "C:\\Users\\MoregetWYC\\.nuget\\packages\\system.runtime.compilerservices.unsafe\\4.5.0\\system.runtime.compilerservices.unsafe.4.5.0.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "NU1900",
-      "level": "Warning",
-      "message": "获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。",
-      "projectPath": "D:\\Works\\LanMaster\\LanControlWpf\\LanControlWpf.csproj",
-      "warningLevel": 1,
-      "filePath": "D:\\Works\\LanMaster\\LanControlWpf\\LanControlWpf.csproj",
-      "targetGraphs": []
-    }
-  ]
+  "logs": []
 }

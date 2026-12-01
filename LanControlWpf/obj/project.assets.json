@@ -155,6 +155,196 @@
             "related": ".pdb;.xml"
           }
         }
+      },
+      "Mono.Nat/3.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/Mono.Nat.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "MonoTorrent/3.0.2": {
+        "type": "package",
+        "dependencies": {
+          "Mono.Nat": "3.0.0",
+          "ReusableTasks": "4.0.0",
+          "StandardSocketsHttpHandler": "2.2.0.4",
+          "System.Memory": "4.5.1"
+        },
+        "frameworkAssemblies": [
+          "System.Net.Http",
+          "System.Web"
+        ],
+        "compile": {
+          "lib/net472/Mono.Nat.dll": {},
+          "lib/net472/MonoTorrent.BEncoding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Client.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Connections.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Dht.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Factories.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Messages.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PiecePicking.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PieceWriter.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PortForwarding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Trackers.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.dll": {
+            "related": ".BEncoding.xml;.Client.xml;.Connections.xml;.Dht.xml;.Factories.xml;.Messages.xml;.PiecePicking.xml;.PieceWriter.xml;.PortForwarding.xml;.Trackers.xml;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net472/Mono.Nat.dll": {},
+          "lib/net472/MonoTorrent.BEncoding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Client.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Connections.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Dht.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Factories.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Messages.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PiecePicking.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PieceWriter.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PortForwarding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Trackers.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.dll": {
+            "related": ".BEncoding.xml;.Client.xml;.Connections.xml;.Dht.xml;.Factories.xml;.Messages.xml;.PiecePicking.xml;.PieceWriter.xml;.PortForwarding.xml;.Trackers.xml;.xml"
+          }
+        }
+      },
+      "ReusableTasks/4.0.0": {
+        "type": "package",
+        "dependencies": {
+          "System.Runtime.CompilerServices.Unsafe": "4.5.0"
+        },
+        "compile": {
+          "lib/netstandard2.0/ReusableTasks.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/ReusableTasks.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        }
+      },
+      "StandardSocketsHttpHandler/2.2.0.4": {
+        "type": "package",
+        "dependencies": {
+          "System.Memory": "4.5.1"
+        },
+        "compile": {
+          "lib/netstandard2.0/StandardSocketsHttpHandler.dll": {}
+        },
+        "runtime": {
+          "lib/netstandard2.0/StandardSocketsHttpHandler.dll": {}
+        }
+      },
+      "System.Buffers/4.4.0": {
+        "type": "package",
+        "compile": {
+          "ref/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Buffers.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Memory/4.5.1": {
+        "type": "package",
+        "dependencies": {
+          "System.Buffers": "4.4.0",
+          "System.Numerics.Vectors": "4.4.0",
+          "System.Runtime.CompilerServices.Unsafe": "4.5.0"
+        },
+        "compile": {
+          "ref/netstandard2.0/System.Memory.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Memory.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Numerics.Vectors/4.4.0": {
+        "type": "package",
+        "frameworkAssemblies": [
+          "System.Numerics",
+          "mscorlib"
+        ],
+        "compile": {
+          "ref/net46/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net46/System.Numerics.Vectors.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Runtime.CompilerServices.Unsafe/4.5.0": {
+        "type": "package",
+        "compile": {
+          "ref/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll": {
+            "related": ".xml"
+          }
+        }
       }
     },
     ".NETFramework,Version=v4.8/win": {
@@ -309,6 +499,196 @@
         "runtime": {
           "lib/net462/Microsoft.Xaml.Behaviors.dll": {
             "related": ".pdb;.xml"
+          }
+        }
+      },
+      "Mono.Nat/3.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/Mono.Nat.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "MonoTorrent/3.0.2": {
+        "type": "package",
+        "dependencies": {
+          "Mono.Nat": "3.0.0",
+          "ReusableTasks": "4.0.0",
+          "StandardSocketsHttpHandler": "2.2.0.4",
+          "System.Memory": "4.5.1"
+        },
+        "frameworkAssemblies": [
+          "System.Net.Http",
+          "System.Web"
+        ],
+        "compile": {
+          "lib/net472/Mono.Nat.dll": {},
+          "lib/net472/MonoTorrent.BEncoding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Client.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Connections.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Dht.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Factories.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Messages.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PiecePicking.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PieceWriter.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PortForwarding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Trackers.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.dll": {
+            "related": ".BEncoding.xml;.Client.xml;.Connections.xml;.Dht.xml;.Factories.xml;.Messages.xml;.PiecePicking.xml;.PieceWriter.xml;.PortForwarding.xml;.Trackers.xml;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net472/Mono.Nat.dll": {},
+          "lib/net472/MonoTorrent.BEncoding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Client.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Connections.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Dht.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Factories.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Messages.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PiecePicking.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PieceWriter.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PortForwarding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Trackers.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.dll": {
+            "related": ".BEncoding.xml;.Client.xml;.Connections.xml;.Dht.xml;.Factories.xml;.Messages.xml;.PiecePicking.xml;.PieceWriter.xml;.PortForwarding.xml;.Trackers.xml;.xml"
+          }
+        }
+      },
+      "ReusableTasks/4.0.0": {
+        "type": "package",
+        "dependencies": {
+          "System.Runtime.CompilerServices.Unsafe": "4.5.0"
+        },
+        "compile": {
+          "lib/netstandard2.0/ReusableTasks.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/ReusableTasks.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        }
+      },
+      "StandardSocketsHttpHandler/2.2.0.4": {
+        "type": "package",
+        "dependencies": {
+          "System.Memory": "4.5.1"
+        },
+        "compile": {
+          "lib/netstandard2.0/StandardSocketsHttpHandler.dll": {}
+        },
+        "runtime": {
+          "lib/netstandard2.0/StandardSocketsHttpHandler.dll": {}
+        }
+      },
+      "System.Buffers/4.4.0": {
+        "type": "package",
+        "compile": {
+          "ref/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Buffers.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Memory/4.5.1": {
+        "type": "package",
+        "dependencies": {
+          "System.Buffers": "4.4.0",
+          "System.Numerics.Vectors": "4.4.0",
+          "System.Runtime.CompilerServices.Unsafe": "4.5.0"
+        },
+        "compile": {
+          "ref/netstandard2.0/System.Memory.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Memory.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Numerics.Vectors/4.4.0": {
+        "type": "package",
+        "frameworkAssemblies": [
+          "System.Numerics",
+          "mscorlib"
+        ],
+        "compile": {
+          "ref/net46/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net46/System.Numerics.Vectors.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Runtime.CompilerServices.Unsafe/4.5.0": {
+        "type": "package",
+        "compile": {
+          "ref/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll": {
+            "related": ".xml"
           }
         }
       }
@@ -467,6 +847,196 @@
             "related": ".pdb;.xml"
           }
         }
+      },
+      "Mono.Nat/3.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/Mono.Nat.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "MonoTorrent/3.0.2": {
+        "type": "package",
+        "dependencies": {
+          "Mono.Nat": "3.0.0",
+          "ReusableTasks": "4.0.0",
+          "StandardSocketsHttpHandler": "2.2.0.4",
+          "System.Memory": "4.5.1"
+        },
+        "frameworkAssemblies": [
+          "System.Net.Http",
+          "System.Web"
+        ],
+        "compile": {
+          "lib/net472/Mono.Nat.dll": {},
+          "lib/net472/MonoTorrent.BEncoding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Client.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Connections.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Dht.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Factories.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Messages.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PiecePicking.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PieceWriter.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PortForwarding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Trackers.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.dll": {
+            "related": ".BEncoding.xml;.Client.xml;.Connections.xml;.Dht.xml;.Factories.xml;.Messages.xml;.PiecePicking.xml;.PieceWriter.xml;.PortForwarding.xml;.Trackers.xml;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net472/Mono.Nat.dll": {},
+          "lib/net472/MonoTorrent.BEncoding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Client.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Connections.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Dht.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Factories.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Messages.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PiecePicking.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PieceWriter.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PortForwarding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Trackers.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.dll": {
+            "related": ".BEncoding.xml;.Client.xml;.Connections.xml;.Dht.xml;.Factories.xml;.Messages.xml;.PiecePicking.xml;.PieceWriter.xml;.PortForwarding.xml;.Trackers.xml;.xml"
+          }
+        }
+      },
+      "ReusableTasks/4.0.0": {
+        "type": "package",
+        "dependencies": {
+          "System.Runtime.CompilerServices.Unsafe": "4.5.0"
+        },
+        "compile": {
+          "lib/netstandard2.0/ReusableTasks.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/ReusableTasks.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        }
+      },
+      "StandardSocketsHttpHandler/2.2.0.4": {
+        "type": "package",
+        "dependencies": {
+          "System.Memory": "4.5.1"
+        },
+        "compile": {
+          "lib/netstandard2.0/StandardSocketsHttpHandler.dll": {}
+        },
+        "runtime": {
+          "lib/netstandard2.0/StandardSocketsHttpHandler.dll": {}
+        }
+      },
+      "System.Buffers/4.4.0": {
+        "type": "package",
+        "compile": {
+          "ref/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Buffers.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Memory/4.5.1": {
+        "type": "package",
+        "dependencies": {
+          "System.Buffers": "4.4.0",
+          "System.Numerics.Vectors": "4.4.0",
+          "System.Runtime.CompilerServices.Unsafe": "4.5.0"
+        },
+        "compile": {
+          "ref/netstandard2.0/System.Memory.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Memory.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Numerics.Vectors/4.4.0": {
+        "type": "package",
+        "frameworkAssemblies": [
+          "System.Numerics",
+          "mscorlib"
+        ],
+        "compile": {
+          "ref/net46/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net46/System.Numerics.Vectors.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Runtime.CompilerServices.Unsafe/4.5.0": {
+        "type": "package",
+        "compile": {
+          "ref/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll": {
+            "related": ".xml"
+          }
+        }
       }
     },
     ".NETFramework,Version=v4.8/win-x64": {
@@ -623,6 +1193,196 @@
             "related": ".pdb;.xml"
           }
         }
+      },
+      "Mono.Nat/3.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/Mono.Nat.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "MonoTorrent/3.0.2": {
+        "type": "package",
+        "dependencies": {
+          "Mono.Nat": "3.0.0",
+          "ReusableTasks": "4.0.0",
+          "StandardSocketsHttpHandler": "2.2.0.4",
+          "System.Memory": "4.5.1"
+        },
+        "frameworkAssemblies": [
+          "System.Net.Http",
+          "System.Web"
+        ],
+        "compile": {
+          "lib/net472/Mono.Nat.dll": {},
+          "lib/net472/MonoTorrent.BEncoding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Client.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Connections.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Dht.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Factories.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Messages.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PiecePicking.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PieceWriter.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PortForwarding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Trackers.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.dll": {
+            "related": ".BEncoding.xml;.Client.xml;.Connections.xml;.Dht.xml;.Factories.xml;.Messages.xml;.PiecePicking.xml;.PieceWriter.xml;.PortForwarding.xml;.Trackers.xml;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net472/Mono.Nat.dll": {},
+          "lib/net472/MonoTorrent.BEncoding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Client.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Connections.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Dht.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Factories.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Messages.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PiecePicking.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PieceWriter.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PortForwarding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Trackers.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.dll": {
+            "related": ".BEncoding.xml;.Client.xml;.Connections.xml;.Dht.xml;.Factories.xml;.Messages.xml;.PiecePicking.xml;.PieceWriter.xml;.PortForwarding.xml;.Trackers.xml;.xml"
+          }
+        }
+      },
+      "ReusableTasks/4.0.0": {
+        "type": "package",
+        "dependencies": {
+          "System.Runtime.CompilerServices.Unsafe": "4.5.0"
+        },
+        "compile": {
+          "lib/netstandard2.0/ReusableTasks.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/ReusableTasks.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        }
+      },
+      "StandardSocketsHttpHandler/2.2.0.4": {
+        "type": "package",
+        "dependencies": {
+          "System.Memory": "4.5.1"
+        },
+        "compile": {
+          "lib/netstandard2.0/StandardSocketsHttpHandler.dll": {}
+        },
+        "runtime": {
+          "lib/netstandard2.0/StandardSocketsHttpHandler.dll": {}
+        }
+      },
+      "System.Buffers/4.4.0": {
+        "type": "package",
+        "compile": {
+          "ref/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Buffers.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Memory/4.5.1": {
+        "type": "package",
+        "dependencies": {
+          "System.Buffers": "4.4.0",
+          "System.Numerics.Vectors": "4.4.0",
+          "System.Runtime.CompilerServices.Unsafe": "4.5.0"
+        },
+        "compile": {
+          "ref/netstandard2.0/System.Memory.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Memory.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Numerics.Vectors/4.4.0": {
+        "type": "package",
+        "frameworkAssemblies": [
+          "System.Numerics",
+          "mscorlib"
+        ],
+        "compile": {
+          "ref/net46/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net46/System.Numerics.Vectors.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Runtime.CompilerServices.Unsafe/4.5.0": {
+        "type": "package",
+        "compile": {
+          "ref/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll": {
+            "related": ".xml"
+          }
+        }
       }
     },
     ".NETFramework,Version=v4.8/win-x86": {
@@ -777,6 +1537,196 @@
         "runtime": {
           "lib/net462/Microsoft.Xaml.Behaviors.dll": {
             "related": ".pdb;.xml"
+          }
+        }
+      },
+      "Mono.Nat/3.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/Mono.Nat.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "MonoTorrent/3.0.2": {
+        "type": "package",
+        "dependencies": {
+          "Mono.Nat": "3.0.0",
+          "ReusableTasks": "4.0.0",
+          "StandardSocketsHttpHandler": "2.2.0.4",
+          "System.Memory": "4.5.1"
+        },
+        "frameworkAssemblies": [
+          "System.Net.Http",
+          "System.Web"
+        ],
+        "compile": {
+          "lib/net472/Mono.Nat.dll": {},
+          "lib/net472/MonoTorrent.BEncoding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Client.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Connections.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Dht.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Factories.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Messages.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PiecePicking.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PieceWriter.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PortForwarding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Trackers.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.dll": {
+            "related": ".BEncoding.xml;.Client.xml;.Connections.xml;.Dht.xml;.Factories.xml;.Messages.xml;.PiecePicking.xml;.PieceWriter.xml;.PortForwarding.xml;.Trackers.xml;.xml"
+          }
+        },
+        "runtime": {
+          "lib/net472/Mono.Nat.dll": {},
+          "lib/net472/MonoTorrent.BEncoding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Client.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Connections.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Dht.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Factories.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Messages.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PiecePicking.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PieceWriter.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.PortForwarding.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.Trackers.dll": {
+            "related": ".xml"
+          },
+          "lib/net472/MonoTorrent.dll": {
+            "related": ".BEncoding.xml;.Client.xml;.Connections.xml;.Dht.xml;.Factories.xml;.Messages.xml;.PiecePicking.xml;.PieceWriter.xml;.PortForwarding.xml;.Trackers.xml;.xml"
+          }
+        }
+      },
+      "ReusableTasks/4.0.0": {
+        "type": "package",
+        "dependencies": {
+          "System.Runtime.CompilerServices.Unsafe": "4.5.0"
+        },
+        "compile": {
+          "lib/netstandard2.0/ReusableTasks.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/ReusableTasks.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        }
+      },
+      "StandardSocketsHttpHandler/2.2.0.4": {
+        "type": "package",
+        "dependencies": {
+          "System.Memory": "4.5.1"
+        },
+        "compile": {
+          "lib/netstandard2.0/StandardSocketsHttpHandler.dll": {}
+        },
+        "runtime": {
+          "lib/netstandard2.0/StandardSocketsHttpHandler.dll": {}
+        }
+      },
+      "System.Buffers/4.4.0": {
+        "type": "package",
+        "compile": {
+          "ref/netstandard2.0/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Buffers.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Memory/4.5.1": {
+        "type": "package",
+        "dependencies": {
+          "System.Buffers": "4.4.0",
+          "System.Numerics.Vectors": "4.4.0",
+          "System.Runtime.CompilerServices.Unsafe": "4.5.0"
+        },
+        "compile": {
+          "ref/netstandard2.0/System.Memory.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Memory.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Numerics.Vectors/4.4.0": {
+        "type": "package",
+        "frameworkAssemblies": [
+          "System.Numerics",
+          "mscorlib"
+        ],
+        "compile": {
+          "ref/net46/_._": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net46/System.Numerics.Vectors.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "System.Runtime.CompilerServices.Unsafe/4.5.0": {
+        "type": "package",
+        "compile": {
+          "ref/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll": {
+            "related": ".xml"
           }
         }
       }
@@ -948,11 +1898,328 @@
         "microsoft.xaml.behaviors.wpf.nuspec",
         "tools/Install.ps1"
       ]
+    },
+    "Mono.Nat/3.0.0": {
+      "sha512": "LgRC8/8plJfvr1nCPmyHNIwP4fs346doMA/UVDZvFN0RfGJdyD2uS7Dl1AydxjVLrIvad8ghozI0vYFWcfPeYQ==",
+      "type": "package",
+      "path": "mono.nat/3.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "lib/netstandard2.0/Mono.Nat.dll",
+        "lib/netstandard2.0/Mono.Nat.xml",
+        "lib/netstandard2.1/Mono.Nat.dll",
+        "lib/netstandard2.1/Mono.Nat.xml",
+        "mono.nat.3.0.0.nupkg.sha512",
+        "mono.nat.nuspec"
+      ]
+    },
+    "MonoTorrent/3.0.2": {
+      "sha512": "kWy0mLj2MKX9uUGe3lnNYfyQhthjUK4IAMNJO8llXP9yB3ZYfGaAy9ag20wMcjTz2YfhKOW/uZ5FR//BYZGeYA==",
+      "type": "package",
+      "path": "monotorrent/3.0.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE",
+        "lib/net472/Mono.Nat.dll",
+        "lib/net472/MonoTorrent.BEncoding.dll",
+        "lib/net472/MonoTorrent.BEncoding.xml",
+        "lib/net472/MonoTorrent.Client.dll",
+        "lib/net472/MonoTorrent.Client.xml",
+        "lib/net472/MonoTorrent.Connections.dll",
+        "lib/net472/MonoTorrent.Connections.xml",
+        "lib/net472/MonoTorrent.Dht.dll",
+        "lib/net472/MonoTorrent.Dht.xml",
+        "lib/net472/MonoTorrent.Factories.dll",
+        "lib/net472/MonoTorrent.Factories.xml",
+        "lib/net472/MonoTorrent.Messages.dll",
+        "lib/net472/MonoTorrent.Messages.xml",
+        "lib/net472/MonoTorrent.PiecePicking.dll",
+        "lib/net472/MonoTorrent.PiecePicking.xml",
+        "lib/net472/MonoTorrent.PieceWriter.dll",
+        "lib/net472/MonoTorrent.PieceWriter.xml",
+        "lib/net472/MonoTorrent.PortForwarding.dll",
+        "lib/net472/MonoTorrent.PortForwarding.xml",
+        "lib/net472/MonoTorrent.Trackers.dll",
+        "lib/net472/MonoTorrent.Trackers.xml",
+        "lib/net472/MonoTorrent.dll",
+        "lib/net472/MonoTorrent.xml",
+        "lib/net5.0/MonoTorrent.BEncoding.dll",
+        "lib/net5.0/MonoTorrent.BEncoding.xml",
+        "lib/net5.0/MonoTorrent.Client.dll",
+        "lib/net5.0/MonoTorrent.Client.xml",
+        "lib/net5.0/MonoTorrent.Connections.dll",
+        "lib/net5.0/MonoTorrent.Connections.xml",
+        "lib/net5.0/MonoTorrent.Dht.dll",
+        "lib/net5.0/MonoTorrent.Dht.xml",
+        "lib/net5.0/MonoTorrent.Factories.dll",
+        "lib/net5.0/MonoTorrent.Factories.xml",
+        "lib/net5.0/MonoTorrent.Messages.dll",
+        "lib/net5.0/MonoTorrent.Messages.xml",
+        "lib/net5.0/MonoTorrent.PiecePicking.dll",
+        "lib/net5.0/MonoTorrent.PiecePicking.xml",
+        "lib/net5.0/MonoTorrent.PieceWriter.dll",
+        "lib/net5.0/MonoTorrent.PieceWriter.xml",
+        "lib/net5.0/MonoTorrent.PortForwarding.dll",
+        "lib/net5.0/MonoTorrent.PortForwarding.xml",
+        "lib/net5.0/MonoTorrent.Trackers.dll",
+        "lib/net5.0/MonoTorrent.Trackers.xml",
+        "lib/net5.0/MonoTorrent.dll",
+        "lib/net5.0/MonoTorrent.xml",
+        "lib/net6.0/MonoTorrent.BEncoding.dll",
+        "lib/net6.0/MonoTorrent.BEncoding.xml",
+        "lib/net6.0/MonoTorrent.Client.dll",
+        "lib/net6.0/MonoTorrent.Client.xml",
+        "lib/net6.0/MonoTorrent.Connections.dll",
+        "lib/net6.0/MonoTorrent.Connections.xml",
+        "lib/net6.0/MonoTorrent.Dht.dll",
+        "lib/net6.0/MonoTorrent.Dht.xml",
+        "lib/net6.0/MonoTorrent.Factories.dll",
+        "lib/net6.0/MonoTorrent.Factories.xml",
+        "lib/net6.0/MonoTorrent.Messages.dll",
+        "lib/net6.0/MonoTorrent.Messages.xml",
+        "lib/net6.0/MonoTorrent.PiecePicking.dll",
+        "lib/net6.0/MonoTorrent.PiecePicking.xml",
+        "lib/net6.0/MonoTorrent.PieceWriter.dll",
+        "lib/net6.0/MonoTorrent.PieceWriter.xml",
+        "lib/net6.0/MonoTorrent.PortForwarding.dll",
+        "lib/net6.0/MonoTorrent.PortForwarding.xml",
+        "lib/net6.0/MonoTorrent.Trackers.dll",
+        "lib/net6.0/MonoTorrent.Trackers.xml",
+        "lib/net6.0/MonoTorrent.dll",
+        "lib/net6.0/MonoTorrent.xml",
+        "lib/netcoreapp3.0/MonoTorrent.BEncoding.dll",
+        "lib/netcoreapp3.0/MonoTorrent.BEncoding.xml",
+        "lib/netcoreapp3.0/MonoTorrent.Client.dll",
+        "lib/netcoreapp3.0/MonoTorrent.Client.xml",
+        "lib/netcoreapp3.0/MonoTorrent.Connections.dll",
+        "lib/netcoreapp3.0/MonoTorrent.Connections.xml",
+        "lib/netcoreapp3.0/MonoTorrent.Dht.dll",
+        "lib/netcoreapp3.0/MonoTorrent.Dht.xml",
+        "lib/netcoreapp3.0/MonoTorrent.Factories.dll",
+        "lib/netcoreapp3.0/MonoTorrent.Factories.xml",
+        "lib/netcoreapp3.0/MonoTorrent.Messages.dll",
+        "lib/netcoreapp3.0/MonoTorrent.Messages.xml",
+        "lib/netcoreapp3.0/MonoTorrent.PiecePicking.dll",
+        "lib/netcoreapp3.0/MonoTorrent.PiecePicking.xml",
+        "lib/netcoreapp3.0/MonoTorrent.PieceWriter.dll",
+        "lib/netcoreapp3.0/MonoTorrent.PieceWriter.xml",
+        "lib/netcoreapp3.0/MonoTorrent.PortForwarding.dll",
+        "lib/netcoreapp3.0/MonoTorrent.PortForwarding.xml",
+        "lib/netcoreapp3.0/MonoTorrent.Trackers.dll",
+        "lib/netcoreapp3.0/MonoTorrent.Trackers.xml",
+        "lib/netcoreapp3.0/MonoTorrent.dll",
+        "lib/netcoreapp3.0/MonoTorrent.xml",
+        "lib/netstandard2.0/MonoTorrent.BEncoding.dll",
+        "lib/netstandard2.0/MonoTorrent.BEncoding.xml",
+        "lib/netstandard2.0/MonoTorrent.Client.dll",
+        "lib/netstandard2.0/MonoTorrent.Client.xml",
+        "lib/netstandard2.0/MonoTorrent.Connections.dll",
+        "lib/netstandard2.0/MonoTorrent.Connections.xml",
+        "lib/netstandard2.0/MonoTorrent.Dht.dll",
+        "lib/netstandard2.0/MonoTorrent.Dht.xml",
+        "lib/netstandard2.0/MonoTorrent.Factories.dll",
+        "lib/netstandard2.0/MonoTorrent.Factories.xml",
+        "lib/netstandard2.0/MonoTorrent.Messages.dll",
+        "lib/netstandard2.0/MonoTorrent.Messages.xml",
+        "lib/netstandard2.0/MonoTorrent.PiecePicking.dll",
+        "lib/netstandard2.0/MonoTorrent.PiecePicking.xml",
+        "lib/netstandard2.0/MonoTorrent.PieceWriter.dll",
+        "lib/netstandard2.0/MonoTorrent.PieceWriter.xml",
+        "lib/netstandard2.0/MonoTorrent.PortForwarding.dll",
+        "lib/netstandard2.0/MonoTorrent.PortForwarding.xml",
+        "lib/netstandard2.0/MonoTorrent.Trackers.dll",
+        "lib/netstandard2.0/MonoTorrent.Trackers.xml",
+        "lib/netstandard2.0/MonoTorrent.dll",
+        "lib/netstandard2.0/MonoTorrent.xml",
+        "lib/netstandard2.1/MonoTorrent.BEncoding.dll",
+        "lib/netstandard2.1/MonoTorrent.BEncoding.xml",
+        "lib/netstandard2.1/MonoTorrent.Client.dll",
+        "lib/netstandard2.1/MonoTorrent.Client.xml",
+        "lib/netstandard2.1/MonoTorrent.Connections.dll",
+        "lib/netstandard2.1/MonoTorrent.Connections.xml",
+        "lib/netstandard2.1/MonoTorrent.Dht.dll",
+        "lib/netstandard2.1/MonoTorrent.Dht.xml",
+        "lib/netstandard2.1/MonoTorrent.Factories.dll",
+        "lib/netstandard2.1/MonoTorrent.Factories.xml",
+        "lib/netstandard2.1/MonoTorrent.Messages.dll",
+        "lib/netstandard2.1/MonoTorrent.Messages.xml",
+        "lib/netstandard2.1/MonoTorrent.PiecePicking.dll",
+        "lib/netstandard2.1/MonoTorrent.PiecePicking.xml",
+        "lib/netstandard2.1/MonoTorrent.PieceWriter.dll",
+        "lib/netstandard2.1/MonoTorrent.PieceWriter.xml",
+        "lib/netstandard2.1/MonoTorrent.PortForwarding.dll",
+        "lib/netstandard2.1/MonoTorrent.PortForwarding.xml",
+        "lib/netstandard2.1/MonoTorrent.Trackers.dll",
+        "lib/netstandard2.1/MonoTorrent.Trackers.xml",
+        "lib/netstandard2.1/MonoTorrent.dll",
+        "lib/netstandard2.1/MonoTorrent.xml",
+        "monotorrent.3.0.2.nupkg.sha512",
+        "monotorrent.nuspec"
+      ]
+    },
+    "ReusableTasks/4.0.0": {
+      "sha512": "6EKzscjq+Q+uxD0N5GWUBO2N34cuDiJ08ZxRs1lqS0Hwvnjp6AgimUIX/8dqIxRZbPOG4gcikTMo+PM4D9CfaQ==",
+      "type": "package",
+      "path": "reusabletasks/4.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "build/AsyncVoidMethodBuilder.cs",
+        "build/ReusableTasks.targets",
+        "lib/net5.0/ReusableTasks.dll",
+        "lib/net5.0/ReusableTasks.xml",
+        "lib/netcoreapp3.0/ReusableTasks.dll",
+        "lib/netcoreapp3.0/ReusableTasks.xml",
+        "lib/netstandard2.0/ReusableTasks.dll",
+        "lib/netstandard2.0/ReusableTasks.xml",
+        "lib/netstandard2.1/ReusableTasks.dll",
+        "lib/netstandard2.1/ReusableTasks.xml",
+        "reusabletasks.4.0.0.nupkg.sha512",
+        "reusabletasks.nuspec"
+      ]
+    },
+    "StandardSocketsHttpHandler/2.2.0.4": {
+      "sha512": "9R9D1HHfU9+pOrsJ/FwLWNMZGAAeQQNCmWMDq/y1ojlRBjh0ur1S+lzmTa63Ik0zE5gxe4BvwgTZbodYyBtPWQ==",
+      "type": "package",
+      "path": "standardsocketshttphandler/2.2.0.4",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "lib/netstandard2.0/StandardSocketsHttpHandler.dll",
+        "lib/netstandard2.1/StandardSocketsHttpHandler.dll",
+        "standardsocketshttphandler.2.2.0.4.nupkg.sha512",
+        "standardsocketshttphandler.nuspec"
+      ]
+    },
+    "System.Buffers/4.4.0": {
+      "sha512": "AwarXzzoDwX6BgrhjoJsk6tUezZEozOT5Y9QKF94Gl4JK91I4PIIBkBco9068Y9/Dra8Dkbie99kXB8+1BaYKw==",
+      "type": "package",
+      "path": "system.buffers/4.4.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.TXT",
+        "THIRD-PARTY-NOTICES.TXT",
+        "lib/netcoreapp2.0/_._",
+        "lib/netstandard1.1/System.Buffers.dll",
+        "lib/netstandard1.1/System.Buffers.xml",
+        "lib/netstandard2.0/System.Buffers.dll",
+        "lib/netstandard2.0/System.Buffers.xml",
+        "ref/netcoreapp2.0/_._",
+        "ref/netstandard1.1/System.Buffers.dll",
+        "ref/netstandard1.1/System.Buffers.xml",
+        "ref/netstandard2.0/System.Buffers.dll",
+        "ref/netstandard2.0/System.Buffers.xml",
+        "system.buffers.4.4.0.nupkg.sha512",
+        "system.buffers.nuspec",
+        "useSharedDesignerContext.txt",
+        "version.txt"
+      ]
+    },
+    "System.Memory/4.5.1": {
+      "sha512": "sDJYJpGtTgx+23Ayu5euxG5mAXWdkDb4+b0rD0Cab0M1oQS9H0HXGPriKcqpXuiJDTV7fTp/d+fMDJmnr6sNvA==",
+      "type": "package",
+      "path": "system.memory/4.5.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.TXT",
+        "THIRD-PARTY-NOTICES.TXT",
+        "lib/netcoreapp2.1/_._",
+        "lib/netstandard1.1/System.Memory.dll",
+        "lib/netstandard1.1/System.Memory.xml",
+        "lib/netstandard2.0/System.Memory.dll",
+        "lib/netstandard2.0/System.Memory.xml",
+        "ref/netcoreapp2.1/_._",
+        "ref/netstandard1.1/System.Memory.dll",
+        "ref/netstandard1.1/System.Memory.xml",
+        "ref/netstandard2.0/System.Memory.dll",
+        "ref/netstandard2.0/System.Memory.xml",
+        "system.memory.4.5.1.nupkg.sha512",
+        "system.memory.nuspec",
+        "useSharedDesignerContext.txt",
+        "version.txt"
+      ]
+    },
+    "System.Numerics.Vectors/4.4.0": {
+      "sha512": "UiLzLW+Lw6HLed1Hcg+8jSRttrbuXv7DANVj0DkL9g6EnnzbL75EB7EWsw5uRbhxd/4YdG8li5XizGWepmG3PQ==",
+      "type": "package",
+      "path": "system.numerics.vectors/4.4.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.TXT",
+        "THIRD-PARTY-NOTICES.TXT",
+        "lib/MonoAndroid10/_._",
+        "lib/MonoTouch10/_._",
+        "lib/net46/System.Numerics.Vectors.dll",
+        "lib/net46/System.Numerics.Vectors.xml",
+        "lib/netcoreapp2.0/_._",
+        "lib/netstandard1.0/System.Numerics.Vectors.dll",
+        "lib/netstandard1.0/System.Numerics.Vectors.xml",
+        "lib/netstandard2.0/System.Numerics.Vectors.dll",
+        "lib/netstandard2.0/System.Numerics.Vectors.xml",
+        "lib/portable-net45+win8+wp8+wpa81/System.Numerics.Vectors.dll",
+        "lib/portable-net45+win8+wp8+wpa81/System.Numerics.Vectors.xml",
+        "lib/xamarinios10/_._",
+        "lib/xamarinmac20/_._",
+        "lib/xamarintvos10/_._",
+        "lib/xamarinwatchos10/_._",
+        "ref/MonoAndroid10/_._",
+        "ref/MonoTouch10/_._",
+        "ref/net46/System.Numerics.Vectors.dll",
+        "ref/net46/System.Numerics.Vectors.xml",
+        "ref/netcoreapp2.0/_._",
+        "ref/netstandard1.0/System.Numerics.Vectors.dll",
+        "ref/netstandard1.0/System.Numerics.Vectors.xml",
+        "ref/netstandard2.0/System.Numerics.Vectors.dll",
+        "ref/netstandard2.0/System.Numerics.Vectors.xml",
+        "ref/xamarinios10/_._",
+        "ref/xamarinmac20/_._",
+        "ref/xamarintvos10/_._",
+        "ref/xamarinwatchos10/_._",
+        "system.numerics.vectors.4.4.0.nupkg.sha512",
+        "system.numerics.vectors.nuspec",
+        "useSharedDesignerContext.txt",
+        "version.txt"
+      ]
+    },
+    "System.Runtime.CompilerServices.Unsafe/4.5.0": {
+      "sha512": "YrzNWduCDHhUaSRBxHxL11UkM2fD6y8hITHis4/LbQZ6vj3vdRjoH3IoPWWC9uDXK2wHIqn+b5gv1Np/VKyM1g==",
+      "type": "package",
+      "path": "system.runtime.compilerservices.unsafe/4.5.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.TXT",
+        "THIRD-PARTY-NOTICES.TXT",
+        "lib/netcoreapp2.0/System.Runtime.CompilerServices.Unsafe.dll",
+        "lib/netcoreapp2.0/System.Runtime.CompilerServices.Unsafe.xml",
+        "lib/netstandard1.0/System.Runtime.CompilerServices.Unsafe.dll",
+        "lib/netstandard1.0/System.Runtime.CompilerServices.Unsafe.xml",
+        "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll",
+        "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.xml",
+        "lib/uap10.0.16300/_._",
+        "ref/netstandard1.0/System.Runtime.CompilerServices.Unsafe.dll",
+        "ref/netstandard1.0/System.Runtime.CompilerServices.Unsafe.xml",
+        "ref/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll",
+        "ref/netstandard2.0/System.Runtime.CompilerServices.Unsafe.xml",
+        "ref/uap10.0.16300/_._",
+        "system.runtime.compilerservices.unsafe.4.5.0.nupkg.sha512",
+        "system.runtime.compilerservices.unsafe.nuspec",
+        "useSharedDesignerContext.txt",
+        "version.txt"
+      ]
     }
   },
   "projectFileDependencyGroups": {
     ".NETFramework,Version=v4.8": [
-      "MaterialDesignThemes >= 5.3.2"
+      "MaterialDesignThemes >= 5.3.2",
+      "MonoTorrent >= 3.0.2"
     ]
   },
   "packageFolders": {
@@ -997,6 +2264,10 @@
           "MaterialDesignThemes": {
             "target": "Package",
             "version": "[5.3.2, )"
+          },
+          "MonoTorrent": {
+            "target": "Package",
+            "version": "[3.0.2, )"
           }
         }
       }
@@ -1015,13 +2286,5 @@
         "#import": []
       }
     }
-  },
-  "logs": [
-    {
-      "code": "NU1900",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "获取包漏洞数据时出错: 无法加载源 https://api.nuget.org/v3/index.json 的服务索引。"
-    }
-  ]
+  }
 }
