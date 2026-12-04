@@ -133,7 +133,7 @@ namespace LanControlWpf
             footer.Child = actions;
             if (buttons == MessageBoxButton.YesNo)
             {
-                var isDanger = title != null && (title.Contains("删除") || title.Contains("关机"));
+                var isDanger = title != null && (title.Contains("删除") || title.Contains("关机") || title.Contains("清除"));
                 actions.Children.Add(CreateButton("取消", false, false, MessageBoxResult.No));
                 actions.Children.Add(CreateButton("确认", true, isDanger, MessageBoxResult.Yes));
             }

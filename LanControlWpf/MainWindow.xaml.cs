@@ -1,3 +1,4 @@
+using LanControlShared;
 using Microsoft.Win32;
 using System;
 using System.Collections.Concurrent;
@@ -60,6 +61,8 @@ namespace LanControlWpf
         public MainWindow()
         {
             InitializeComponent();
+            HeaderVersionText.Text = "v" + AppMetadata.Version;
+            UpdateInstallStatusText();
             DeviceGrid.ItemsSource = devices;
             DistributionDeviceList.ItemsSource = devices;
             DistributionTaskList.ItemsSource = distributionTasks;
@@ -75,6 +78,7 @@ namespace LanControlWpf
             BatPathBox.Text = settings.BatPath;
             LogFolderBox.Text = settings.LogFolder;
             DistributionFolderBox.Text = settings.DistributionFolder;
+            InitializeBatchUpdateModule();
             RefreshNetworkAdapters();
             UpdateModuleSummaries();
             SetupTray();
@@ -120,6 +124,7 @@ namespace LanControlWpf
             ModulesHubView.Visibility = Visibility.Visible;
             DistributionModuleView.Visibility = Visibility.Collapsed;
             IpSwitchModuleView.Visibility = Visibility.Collapsed;
+            BatchUpdateModuleView.Visibility = Visibility.Collapsed;
             UpdateModuleSummaries();
         }
 
@@ -129,6 +134,7 @@ namespace LanControlWpf
             ModulesHubView.Visibility = Visibility.Collapsed;
             DistributionModuleView.Visibility = Visibility.Visible;
             IpSwitchModuleView.Visibility = Visibility.Collapsed;
+            BatchUpdateModuleView.Visibility = Visibility.Collapsed;
             UpdateSelectionText();
             UpdateModuleSummaries();
         }
@@ -139,6 +145,7 @@ namespace LanControlWpf
             ModulesHubView.Visibility = Visibility.Collapsed;
             DistributionModuleView.Visibility = Visibility.Collapsed;
             IpSwitchModuleView.Visibility = Visibility.Visible;
+            BatchUpdateModuleView.Visibility = Visibility.Collapsed;
             RefreshNetworkAdapters();
             UpdateModuleSummaries();
         }
@@ -178,6 +185,7 @@ namespace LanControlWpf
                     : "当前 " + adapter.CurrentAddress;
                 ModuleIpSummaryText.Text = "已保存 " + ipProfiles.Count + " 个方案 · " + currentIp;
             }
+            UpdateBatchUpdateSummaries();
         }
 
         void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -190,6 +198,21 @@ namespace LanControlWpf
                 Dispatcher.BeginInvoke(new Action(Hide));
         }
 
+        void UpdateInstallStatusText()
+        {
+            string installDir, installedExe, installedVer;
+            var currentDir = AppMetadata.NormalizePath(AppDomain.CurrentDomain.BaseDirectory);
+            if (AppMetadata.TryGetInstalledInfo(out installDir, out installedExe, out installedVer) &&
+                AppMetadata.PathsEqual(currentDir, installDir))
+            {
+                InstallStatusText.Text = "当前版本 v" + AppMetadata.Version + " · 标准安装版（" + installDir + "）";
+            }
+            else
+            {
+                InstallStatusText.Text = "当前版本 v" + AppMetadata.Version + " · 运行目录：" + currentDir;
+            }
+        }
+
         void UpdateIdentityFields()
         {
             UsernameBox.Text = settings.Username;
@@ -197,17 +220,102 @@ namespace LanControlWpf
             AllowCheck.IsChecked = settings.AllowRemote;
             AutoHideCheck.IsChecked = settings.AutoHide;
         }
-        Settings CreateDefaultSettings() { return new Settings { DeviceId = Guid.NewGuid().ToString("N"), Username = Environment.UserName, LogFolder=DefaultLogFolder, DistributionFolder=DefaultDistributionFolder, Devices = new List<SavedDevice>(), IpProfiles=new List<SavedIpProfile>() }; }
-        Settings NormalizeSettings(Settings value) { if(value==null)throw new SerializationException("配置内容为空"); if(string.IsNullOrWhiteSpace(value.DeviceId))value.DeviceId=Guid.NewGuid().ToString("N"); if(string.IsNullOrWhiteSpace(value.Username))value.Username=Environment.UserName; if(string.IsNullOrWhiteSpace(value.LogFolder))value.LogFolder=DefaultLogFolder; if(string.IsNullOrWhiteSpace(value.DistributionFolder))value.DistributionFolder=DefaultDistributionFolder; if(value.Devices==null)value.Devices=new List<SavedDevice>(); if(value.IpProfiles==null)value.IpProfiles=new List<SavedIpProfile>(); return value; }
+        Settings CreateDefaultSettings()
+        {
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            var resolvedUsername = InstallationSetup.ResolveUsername(appData);
+            var result = new Settings
+            {
+                DeviceId = Guid.NewGuid().ToString("N"),
+                Username = resolvedUsername,
+                Password = InstallDefaults.DefaultPassword,
+                AllowRemote = InstallDefaults.DefaultAllowRemote,
+                AutoHide = InstallDefaults.DefaultAutoHide,
+                LogFolder = DefaultLogFolder,
+                DistributionFolder = DefaultDistributionFolder,
+                Devices = new List<SavedDevice>(),
+                IpProfiles = new List<SavedIpProfile>()
+            };
+
+            try
+            {
+                var installJsonPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "install.json");
+                if (File.Exists(installJsonPath))
+                {
+                    var options = InstallationSetup.ReadOptions(installJsonPath);
+                    result.AllowRemote = options.AllowRemote;
+                    result.AutoHide = options.AutoHide;
+                    result.Password = options.Password;
+                    if (!string.IsNullOrWhiteSpace(options.Username))
+                        result.Username = options.Username.Trim();
+                    if (!string.IsNullOrWhiteSpace(options.AppPath))
+                        result.AppPath = options.AppPath.Trim();
+                    if (!string.IsNullOrWhiteSpace(options.BatPath))
+                        result.BatPath = options.BatPath.Trim();
+                    if (!string.IsNullOrWhiteSpace(options.LogFolder))
+                        result.LogFolder = options.LogFolder.Trim();
+                    if (!string.IsNullOrWhiteSpace(options.DistributionFolder))
+                        result.DistributionFolder = options.DistributionFolder.Trim();
+                }
+            }
+            catch
+            {
+            }
+
+            return result;
+        }
+        Settings NormalizeSettings(Settings value) { if(value==null)throw new SerializationException("配置内容为空"); if(string.IsNullOrWhiteSpace(value.DeviceId))value.DeviceId=Guid.NewGuid().ToString("N"); if(string.IsNullOrWhiteSpace(value.Username))value.Username=InstallationSetup.ResolveUsername(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)); if(string.IsNullOrWhiteSpace(value.LogFolder))value.LogFolder=DefaultLogFolder; if(string.IsNullOrWhiteSpace(value.DistributionFolder))value.DistributionFolder=DefaultDistributionFolder; if(value.Devices==null)value.Devices=new List<SavedDevice>(); if(value.IpProfiles==null)value.IpProfiles=new List<SavedIpProfile>(); return value; }
         Settings ReadSettingsFile(string path) { using(var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read)) return NormalizeSettings((Settings)new DataContractJsonSerializer(typeof(Settings)).ReadObject(stream)); }
         Settings LoadSettings() { Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)); Exception primaryError=null; if(File.Exists(SettingsPath))try{return ReadSettingsFile(SettingsPath);}catch(Exception ex){primaryError=ex;} if(File.Exists(SettingsBackupPath))try{var recovered=ReadSettingsFile(SettingsBackupPath); settingsRecoveredFromBackup=true; settingsLoadWarning="主配置文件损坏，已自动使用备份恢复。原损坏文件会被保留，保存设置后将生成新的主配置。"; return recovered;}catch{} if(primaryError!=null)settingsLoadWarning="配置文件无法读取，且没有可用备份。程序暂时使用默认配置；请重新确认远程控制和应用路径后保存。\n\n原因："+primaryError.Message; else settingsNeedsInitialSave=true; return CreateDefaultSettings(); }
-        bool SaveSettingsFile() { lock(settingsLock) { string temporaryPath=null; try { var folder=Path.GetDirectoryName(SettingsPath); Directory.CreateDirectory(folder); settings.Devices=deviceMap.Values.Select(d=>new SavedDevice { DeviceId=d.DeviceId,Username=d.Username,IP=d.IP,Mac=d.Mac,AllowRemote=d.AllowRemote,HasApp=d.HasApp,HasBat=d.HasBat,LastSeen=d.LastSeen }).ToList(); settings.IpProfiles=ipProfiles.ToList(); var selectedAdapter=NetworkAdapterBox==null?null:NetworkAdapterBox.SelectedItem as NetworkAdapterOption; if(selectedAdapter!=null)settings.LastNetworkAdapterId=selectedAdapter.Id; temporaryPath=Path.Combine(folder,"settings."+Process.GetCurrentProcess().Id+"."+Guid.NewGuid().ToString("N")+".tmp"); using(var stream=new FileStream(temporaryPath,FileMode.CreateNew,FileAccess.Write,FileShare.None)) { new DataContractJsonSerializer(typeof(Settings)).WriteObject(stream,settings); stream.Flush(true); } if(settingsRecoveredFromBackup) { if(File.Exists(SettingsPath)) { var corruptPath=SettingsPath+".corrupt-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,6); File.Move(SettingsPath,corruptPath); } File.Move(temporaryPath,SettingsPath); settingsRecoveredFromBackup=false; } else if(File.Exists(SettingsPath)) File.Replace(temporaryPath,SettingsPath,SettingsBackupPath,true); else File.Move(temporaryPath,SettingsPath); settingsSaveError=null; return true; } catch(Exception ex) { settingsSaveError=ex.Message; try { if(!string.IsNullOrWhiteSpace(temporaryPath)&&File.Exists(temporaryPath))File.Delete(temporaryPath); } catch{} Debug.WriteLine("保存配置失败："+ex); return false; } } }
-        void LoadSavedDevices() { foreach(var d in settings.Devices) if(!string.IsNullOrWhiteSpace(d.DeviceId)) deviceMap[d.DeviceId]=new DeviceInfo { DeviceId=d.DeviceId, Username=d.Username, IP=d.IP, Mac=d.Mac, AllowRemote=d.AllowRemote, HasApp=d.HasApp, HasBat=d.HasBat, LastSeen=d.LastSeen, IsOnline=false }; }
+        bool SaveSettingsFile() { lock(settingsLock) { string temporaryPath=null; try { var folder=Path.GetDirectoryName(SettingsPath); Directory.CreateDirectory(folder); settings.Devices=deviceMap.Values.Select(d=>new SavedDevice { DeviceId=d.DeviceId,Username=d.Username,IP=d.IP,Mac=d.Mac,AllowRemote=d.AllowRemote,HasApp=d.HasApp,HasBat=d.HasBat,LastSeen=d.LastSeen,Version=d.Version,ColorHex=d.ColorHex,IconKey=d.IconKey,CustomIconPath=d.CustomIconPath }).ToList(); settings.IpProfiles=ipProfiles.ToList(); var selectedAdapter=NetworkAdapterBox==null?null:NetworkAdapterBox.SelectedItem as NetworkAdapterOption; if(selectedAdapter!=null)settings.LastNetworkAdapterId=selectedAdapter.Id; temporaryPath=Path.Combine(folder,"settings."+Process.GetCurrentProcess().Id+"."+Guid.NewGuid().ToString("N")+".tmp"); using(var stream=new FileStream(temporaryPath,FileMode.CreateNew,FileAccess.Write,FileShare.None)) { new DataContractJsonSerializer(typeof(Settings)).WriteObject(stream,settings); stream.Flush(true); } if(settingsRecoveredFromBackup) { if(File.Exists(SettingsPath)) { var corruptPath=SettingsPath+".corrupt-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N").Substring(0,6); File.Move(SettingsPath,corruptPath); } File.Move(temporaryPath,SettingsPath); settingsRecoveredFromBackup=false; } else if(File.Exists(SettingsPath)) File.Replace(temporaryPath,SettingsPath,SettingsBackupPath,true); else File.Move(temporaryPath,SettingsPath); settingsSaveError=null; return true; } catch(Exception ex) { settingsSaveError=ex.Message; try { if(!string.IsNullOrWhiteSpace(temporaryPath)&&File.Exists(temporaryPath))File.Delete(temporaryPath); } catch{} Debug.WriteLine("保存配置失败："+ex); return false; } } }
+        void LoadSavedDevices()
+        {
+            bool assignedMissingColor = false;
+            foreach (var d in settings.Devices)
+            {
+                if (string.IsNullOrWhiteSpace(d.DeviceId)) continue;
+                var color = d.ColorHex;
+                if (string.IsNullOrWhiteSpace(color))
+                {
+                    color = DeviceVisualCatalog.PickRandomColor(deviceMap.Values.Select(x => x.ColorHex));
+                    assignedMissingColor = true;
+                }
+                deviceMap[d.DeviceId] = new DeviceInfo
+                {
+                    DeviceId = d.DeviceId,
+                    Username = d.Username,
+                    IP = d.IP,
+                    Mac = d.Mac,
+                    AllowRemote = d.AllowRemote,
+                    HasApp = d.HasApp,
+                    HasBat = d.HasBat,
+                    LastSeen = d.LastSeen,
+                    Version = d.Version,
+                    ColorHex = color,
+                    IconKey = string.IsNullOrWhiteSpace(d.IconKey) ? "MonitorMultiple" : d.IconKey,
+                    CustomIconPath = d.CustomIconPath,
+                    IsOnline = false
+                };
+            }
+            if (assignedMissingColor)
+                settingsNeedsInitialSave = true;
+            RefreshGrid();
+        }
         void LoadIpProfiles() { ipProfiles.Clear(); foreach(var profile in settings.IpProfiles.Where(x=>x!=null&&!string.IsNullOrWhiteSpace(x.IPAddress))) { if(string.IsNullOrWhiteSpace(profile.Id))profile.Id=Guid.NewGuid().ToString("N"); if(string.IsNullOrWhiteSpace(profile.Name))profile.Name=profile.IPAddress; ipProfiles.Add(profile); } }
         void SetupTray()
         {
-            trayIcon = new Forms.NotifyIcon { Icon = Drawing.SystemIcons.Application, Text = "局域网控制工具", Visible = true };
+            Drawing.Icon appIcon = null;
+            try { appIcon = Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath); } catch { }
+            trayIcon = new Forms.NotifyIcon
+            {
+                Icon = appIcon ?? Drawing.SystemIcons.Application,
+                Text = "局域网控制工具 v" + AppMetadata.Version,
+                Visible = true
+            };
             var menu = new Forms.ContextMenuStrip();
+            var versionItem = menu.Items.Add("局域网控制工具 v" + AppMetadata.Version);
+            versionItem.Enabled = false;
+            menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add("显示主窗口", null, delegate { ShowFromTray(); });
             menu.Items.Add("退出", null, delegate { exitRequested = true; Close(); });
             trayIcon.ContextMenuStrip = menu;
@@ -273,17 +381,17 @@ namespace LanControlWpf
             Activate();
             Focus();
         }
-        void StartNetwork() { try { cancel = new CancellationTokenSource(); udp = new UdpClient(DiscoveryPort); udp.EnableBroadcast = true; listener = new TcpListener(IPAddress.Any, CommandPort); listener.Start(); if(settingsNeedsInitialSave){settingsNeedsInitialSave=!SaveSettingsFile();} _ = ReceiveAnnouncements(cancel.Token); _ = AcceptCommands(cancel.Token); _ = BroadcastLoop(cancel.Token); _ = CleanupLoop(cancel.Token); Broadcast(); SetStatus(""); Log("服务已启动"); } catch (Exception ex) { SetStatus("服务启动失败，请检查端口与防火墙"); MessageBox.Show(ex.Message, "启动失败", MessageBoxButton.OK, MessageBoxImage.Error); } }
-        void StopNetwork() { try { if (cancel != null) cancel.Cancel(); if (udp != null) udp.Close(); if (listener != null) listener.Stop(); if(distributionMetadataListener!=null)distributionMetadataListener.Stop(); if(torrentEngine!=null)torrentEngine.StopAllAsync().Wait(2000); if(torrentTracker!=null)torrentTracker.Dispose(); } catch { } }
+        void StartNetwork() { try { cancel = new CancellationTokenSource(); udp = new UdpClient(DiscoveryPort); udp.EnableBroadcast = true; listener = new TcpListener(IPAddress.Any, CommandPort); listener.Start(); StartChatListener(cancel.Token); if(settingsNeedsInitialSave){settingsNeedsInitialSave=!SaveSettingsFile();} _ = ReceiveAnnouncements(cancel.Token); _ = AcceptCommands(cancel.Token); _ = BroadcastLoop(cancel.Token); _ = CleanupLoop(cancel.Token); Broadcast(); SetStatus(""); Log("服务已启动"); } catch (Exception ex) { SetStatus("服务启动失败，请检查端口与防火墙"); MessageBox.Show(ex.Message, "启动失败", MessageBoxButton.OK, MessageBoxImage.Error); } }
+        void StopNetwork() { try { if (cancel != null) cancel.Cancel(); StopChatListener(); if (udp != null) udp.Close(); if (listener != null) listener.Stop(); if(distributionMetadataListener!=null)distributionMetadataListener.Stop(); if(torrentEngine!=null)torrentEngine.StopAllAsync().Wait(2000); if(torrentTracker!=null)torrentTracker.Dispose(); } catch { } }
         bool TryReadAnnouncementBool(Dictionary<string,object> announcement,string key,out bool value) { value=false; object raw; if(!announcement.TryGetValue(key,out raw)||raw==null)return false; if(raw is bool){value=(bool)raw;return true;} return bool.TryParse(Convert.ToString(raw),out value); }
-        async Task ReceiveAnnouncements(CancellationToken token) { while (!token.IsCancellationRequested) try { var r = await udp.ReceiveAsync(); var a = json.Deserialize<Dictionary<string, object>>(Encoding.UTF8.GetString(r.Buffer)); if (!a.ContainsKey("magic") || Convert.ToString(a["magic"]) != Magic || !a.ContainsKey("device_id")) continue; string id=Convert.ToString(a["device_id"]); if(string.IsNullOrWhiteSpace(id)||id==settings.DeviceId)continue; DeviceInfo d; var isNew=!deviceMap.TryGetValue(id,out d); if(isNew){d=new DeviceInfo{DeviceId=id};deviceMap[id]=d;} var changed=isNew; object raw; var username=a.TryGetValue("username",out raw)&&raw!=null?Convert.ToString(raw):d.Username; if(string.IsNullOrWhiteSpace(username))username="Windows用户"; var ip=r.RemoteEndPoint.Address.ToString(); var mac=a.TryGetValue("mac",out raw)&&raw!=null?Convert.ToString(raw):d.Mac; if(d.Username!=username||d.IP!=ip||d.Mac!=mac)changed=true; d.Username=username; d.IP=ip; d.Mac=mac; bool flag; if(TryReadAnnouncementBool(a,"allow_remote",out flag)){if(d.AllowRemote!=flag)changed=true;d.AllowRemote=flag;} if(TryReadAnnouncementBool(a,"has_app",out flag)){if(d.HasApp!=flag)changed=true;d.HasApp=flag;} if(TryReadAnnouncementBool(a,"has_bat",out flag)){if(d.HasBat!=flag)changed=true;d.HasBat=flag;} d.LastSeen=DateTime.Now; d.IsOnline=true; if(changed)SaveSettingsFile(); Dispatcher.InvokeAsync(RefreshGrid); } catch { if (token.IsCancellationRequested) return; } }
+        async Task ReceiveAnnouncements(CancellationToken token) { while (!token.IsCancellationRequested) try { var r = await udp.ReceiveAsync(); var a = json.Deserialize<Dictionary<string, object>>(Encoding.UTF8.GetString(r.Buffer)); if (!a.ContainsKey("magic") || Convert.ToString(a["magic"]) != Magic || !a.ContainsKey("device_id")) continue; string id=Convert.ToString(a["device_id"]); if(string.IsNullOrWhiteSpace(id)||id==settings.DeviceId)continue; DeviceInfo d; var isNew=!deviceMap.TryGetValue(id,out d); if(isNew){d=new DeviceInfo{DeviceId=id,ColorHex=DeviceVisualCatalog.PickRandomColor(deviceMap.Values.Select(x=>x.ColorHex)),IconKey="MonitorMultiple"};deviceMap[id]=d;} var changed=isNew; object raw; var username=a.TryGetValue("username",out raw)&&raw!=null?Convert.ToString(raw):d.Username; if(string.IsNullOrWhiteSpace(username))username="Windows用户"; var ip=r.RemoteEndPoint.Address.ToString(); var mac=a.TryGetValue("mac",out raw)&&raw!=null?Convert.ToString(raw):d.Mac; var ver=a.TryGetValue("version",out raw)&&raw!=null?AppMetadata.NormalizeVersionText(Convert.ToString(raw)):""; if(d.Username!=username||d.IP!=ip||d.Mac!=mac||d.Version!=ver)changed=true; d.Username=username; d.IP=ip; d.Mac=mac; d.Version=ver; bool flag; if(TryReadAnnouncementBool(a,"allow_remote",out flag)){if(d.AllowRemote!=flag)changed=true;d.AllowRemote=flag;} if(TryReadAnnouncementBool(a,"has_app",out flag)){if(d.HasApp!=flag)changed=true;d.HasApp=flag;} if(TryReadAnnouncementBool(a,"has_bat",out flag)){if(d.HasBat!=flag)changed=true;d.HasBat=flag;} d.LastSeen=DateTime.Now; d.IsOnline=true; if(changed)SaveSettingsFile(); Dispatcher.InvokeAsync(RefreshGrid); } catch { if (token.IsCancellationRequested) return; } }
         async Task BroadcastLoop(CancellationToken token) { while (!token.IsCancellationRequested) { await Task.Delay(3000, token).ContinueWith(_ => { }); if (!token.IsCancellationRequested) Broadcast(); } }
         async Task CleanupLoop(CancellationToken token) { while (!token.IsCancellationRequested) { await Task.Delay(4000, token).ContinueWith(_ => { }); bool changed=false; foreach (var d in deviceMap.Values.Where(x => x.IsOnline && (DateTime.Now - x.LastSeen).TotalSeconds > 12)) { d.IsOnline=false; d.IsSelected=false; changed=true; Log("设备离线，已取消选择："+d.Username); } if(changed) SaveSettingsFile(); Dispatcher.InvokeAsync(RefreshGrid); } }
-        void Broadcast() { if (udp == null) return; var data = Encoding.UTF8.GetBytes(json.Serialize(new { magic = Magic, device_id = settings.DeviceId, username = settings.Username, mac = LocalMac(), allow_remote = settings.AllowRemote, has_app = !string.IsNullOrWhiteSpace(settings.AppPath), has_bat = !string.IsNullOrWhiteSpace(settings.BatPath), command_port = CommandPort })); foreach (var target in BroadcastAddresses()) try { udp.Send(data, data.Length, new IPEndPoint(target, DiscoveryPort)); } catch { } }
+        void Broadcast() { if (udp == null) return; var data = Encoding.UTF8.GetBytes(json.Serialize(new { magic = Magic, version = AppMetadata.Version, device_id = settings.DeviceId, username = settings.Username, mac = LocalMac(), allow_remote = settings.AllowRemote, has_app = !string.IsNullOrWhiteSpace(settings.AppPath), has_bat = !string.IsNullOrWhiteSpace(settings.BatPath), command_port = CommandPort })); foreach (var target in BroadcastAddresses()) try { udp.Send(data, data.Length, new IPEndPoint(target, DiscoveryPort)); } catch { } }
         string LocalMac() { var ni=NetworkInterface.GetAllNetworkInterfaces().FirstOrDefault(n=>n.OperationalStatus==OperationalStatus.Up && n.NetworkInterfaceType!=NetworkInterfaceType.Loopback && n.GetPhysicalAddress().GetAddressBytes().Length==6); return ni==null ? "" : ni.GetPhysicalAddress().ToString(); }
         IEnumerable<IPAddress> BroadcastAddresses() { var result = new HashSet<IPAddress> { IPAddress.Broadcast }; foreach (var ni in NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)) foreach (var ua in ni.GetIPProperties().UnicastAddresses) if (ua.Address.AddressFamily == AddressFamily.InterNetwork) { byte[] ip = ua.Address.GetAddressBytes(), mask = ua.IPv4Mask.GetAddressBytes(); result.Add(new IPAddress(new byte[] { (byte)(ip[0] | ~mask[0]), (byte)(ip[1] | ~mask[1]), (byte)(ip[2] | ~mask[2]), (byte)(ip[3] | ~mask[3]) })); } return result; }
         async Task AcceptCommands(CancellationToken token) { while (!token.IsCancellationRequested) try { var client = await listener.AcceptTcpClientAsync(); _ = HandleCommand(client); } catch { if (token.IsCancellationRequested) return; } }
-        async Task HandleCommand(TcpClient client) { using (client) using (var stream = client.GetStream()) { try { var senderIp=((IPEndPoint)client.Client.RemoteEndPoint).Address.ToString(); var sender=deviceMap.Values.FirstOrDefault(x=>x.IP==senderIp); var senderName=sender==null ? "未知设备" : sender.Username; var nonce = Convert.ToBase64String(RandomBytes(32)); await WriteJson(stream, new { nonce }); var request = await ReadJson(stream); if ((string)Get(request,"magic") != Magic || (string)Get(request,"target_id") != settings.DeviceId) { await WriteJson(stream,new { ok=false,message="目标设备不匹配"}); return; } if (!settings.AllowRemote || string.IsNullOrWhiteSpace(settings.Password)) { await WriteJson(stream,new { ok=false,message="目标设备未开启远程控制"}); return; } string action=(string)Get(request,"action"), proof=(string)Get(request,"proof"), command=(string)Get(request,"command")??""; if (!FixedEquals(proof, Proof(settings.Password,nonce,settings.DeviceId,action,command))) { Log("拒绝来自 "+senderName+" ("+senderIp+") 的请求：控制口令错误"); await WriteJson(stream,new {ok=false,message="控制口令错误"}); return; } if (action!="shutdown" && action!="reboot" && action!="restart_app" && action!="run_bat" && action!="cmd" && action!="distribution" && action!="distribution_status") { await WriteJson(stream,new {ok=false,message="不支持的操作"}); return; } if (action=="restart_app" && string.IsNullOrWhiteSpace(settings.AppPath)) { await WriteJson(stream,new {ok=false,message="目标设备未配置应用路径"}); return; } if (action=="run_bat" && (string.IsNullOrWhiteSpace(settings.BatPath) || !File.Exists(settings.BatPath))) { await WriteJson(stream,new {ok=false,message="目标设备未配置有效的 BAT 路径"}); return; } if (action=="cmd" && string.IsNullOrWhiteSpace(command)) { await WriteJson(stream,new {ok=false,message="CMD 命令不能为空"}); return; } if (action=="cmd" && IsForbiddenCmd(command)) { Log("拒绝来自 "+senderName+" ("+senderIp+") 的删除类 CMD："+command); await WriteJson(stream,new {ok=false,message="安全策略禁止执行删除类 CMD 指令"}); return; } await WriteJson(stream,new {ok=true,message="命令已接受"}); if(action=="distribution_status") { if(sender!=null)UpdateDistributionProgress(sender,command); return; } Log("来自 "+senderName+" ("+senderIp+") 的 "+ActionName(action)+(action=="cmd" ? "："+command : "")); await Task.Delay(350); if(action=="distribution") await AcceptDistributionAsync(command); else ExecuteAction(action,command); } catch { } } }
+        async Task HandleCommand(TcpClient client) { using (client) using (var stream = client.GetStream()) { try { var senderIp=((IPEndPoint)client.Client.RemoteEndPoint).Address.ToString(); var sender=deviceMap.Values.FirstOrDefault(x=>x.IP==senderIp); var senderName=sender==null ? "未知设备" : sender.Username; var nonce = Convert.ToBase64String(RandomBytes(32)); await WriteJson(stream, new { nonce }); var request = await ReadJson(stream); if ((string)Get(request,"magic") != Magic || (string)Get(request,"target_id") != settings.DeviceId) { await WriteJson(stream,new { ok=false,message="目标设备不匹配"}); return; } if (!settings.AllowRemote || string.IsNullOrWhiteSpace(settings.Password)) { await WriteJson(stream,new { ok=false,message="目标设备未开启远程控制"}); return; } string action=(string)Get(request,"action"), proof=(string)Get(request,"proof"), command=(string)Get(request,"command")??""; if (!FixedEquals(proof, Proof(settings.Password,nonce,settings.DeviceId,action,command))) { Log("拒绝来自 "+senderName+" ("+senderIp+") 的请求：控制口令错误"); await WriteJson(stream,new {ok=false,message="控制口令错误"}); return; } if (action!="shutdown" && action!="reboot" && action!="restart_app" && action!="run_bat" && action!="cmd" && action!="distribution" && action!="distribution_status" && action!="self_update") { await WriteJson(stream,new {ok=false,message="不支持的操作"}); return; } if (action=="restart_app" && string.IsNullOrWhiteSpace(settings.AppPath)) { await WriteJson(stream,new {ok=false,message="目标设备未配置应用路径"}); return; } if (action=="run_bat" && (string.IsNullOrWhiteSpace(settings.BatPath) || !File.Exists(settings.BatPath))) { await WriteJson(stream,new {ok=false,message="目标设备未配置有效的 BAT 路径"}); return; } if (action=="cmd" && string.IsNullOrWhiteSpace(command)) { await WriteJson(stream,new {ok=false,message="CMD 命令不能为空"}); return; } if (action=="cmd" && IsForbiddenCmd(command)) { Log("拒绝来自 "+senderName+" ("+senderIp+") 的删除类 CMD："+command); await WriteJson(stream,new {ok=false,message="安全策略禁止执行删除类 CMD 指令"}); return; } await WriteJson(stream,new {ok=true,message="命令已接受"}); if(action=="distribution_status") { if(sender!=null)UpdateDistributionProgress(sender,command); return; } Log("来自 "+senderName+" ("+senderIp+") 的 "+ActionName(action)+(action=="cmd" ? "："+command : "")); await Task.Delay(350); if(action=="distribution") await AcceptDistributionAsync(command); else if(action=="self_update") await HandleIncomingSelfUpdateAsync(command); else ExecuteAction(action,command); } catch { } } }
         async Task<Dictionary<string,object>> ReadJson(NetworkStream s) { var buffer=new byte[4096]; int n=await s.ReadAsync(buffer,0,buffer.Length); return json.Deserialize<Dictionary<string,object>>(Encoding.UTF8.GetString(buffer,0,n)); }
         async Task WriteJson(NetworkStream s, object o) { var b=Encoding.UTF8.GetBytes(json.Serialize(o)); await s.WriteAsync(b,0,b.Length); }
         object Get(Dictionary<string,object> d,string key) { object v; return d.TryGetValue(key,out v)?v:null; }
@@ -294,10 +402,10 @@ namespace LanControlWpf
         void ExecuteAction(string action,string command="") { try { if(action=="shutdown") Process.Start(new ProcessStartInfo("shutdown.exe","/s /t 5 /c \"局域网控制工具发起关机\""){UseShellExecute=false,CreateNoWindow=true}); else if(action=="reboot") Process.Start(new ProcessStartInfo("shutdown.exe","/r /t 5 /c \"局域网控制工具发起重启\""){UseShellExecute=false,CreateNoWindow=true}); else if(action=="cmd") Process.Start(new ProcessStartInfo("cmd.exe","/c "+command){UseShellExecute=false,CreateNoWindow=true}); else if(action=="run_bat") Process.Start(new ProcessStartInfo(settings.BatPath){WorkingDirectory=Path.GetDirectoryName(settings.BatPath),UseShellExecute=true}); else { if(!File.Exists(settings.AppPath)) throw new FileNotFoundException("应用不存在",settings.AppPath); try { Process.Start(new ProcessStartInfo("taskkill.exe","/F /IM \""+Path.GetFileName(settings.AppPath)+"\""){UseShellExecute=false,CreateNoWindow=true}).WaitForExit(4000); } catch {} Process.Start(new ProcessStartInfo(settings.AppPath){WorkingDirectory=Path.GetDirectoryName(settings.AppPath),UseShellExecute=true}); } Log("已执行："+ActionName(action)+(action=="cmd" ? "："+command : "")); } catch(Exception ex) { Log("执行失败："+ex.Message); } }
         void RefreshGrid() { var selected=devices.Where(x=>x.IsSelected).Select(x=>x.DeviceId).ToHashSet(); devices.Clear(); foreach(var d in deviceMap.Values.OrderByDescending(x=>x.IsOnline).ThenBy(x=>x.Username).ThenBy(x=>x.IP)) { d.IsSelected=d.IsOnline&&selected.Contains(d.DeviceId); devices.Add(d); } UpdateSelectionText(); }
         void UpdateSelectionText() { var selected=devices.Count(x=>x.IsSelected&&x.IsOnline); SelectionHeaderText.Text=selected+" 台设备已选择"; OnlineText.Text=deviceMap.Values.Count(x=>x.IsOnline)+" 台设备在线 · "+devices.Count+" 台已保存"; DistributionHintText.Text=selected>0 ? "将发送到 "+selected+" 台已选择设备" : "请在上方选择在线接收设备"; UpdateModuleSummaries(); }
-        void SetStatus(string text) { Dispatcher.InvokeAsync(()=>Title="摩诘创新 MoreGet"+text); }
+        void SetStatus(string text) { Dispatcher.InvokeAsync(()=>Title="摩诘创新 MoreGet · 局域网控制工具 v"+AppMetadata.Version+(string.IsNullOrWhiteSpace(text)?"":" · "+text)); }
         void Log(string message) { Dispatcher.InvokeAsync(()=> { var now=DateTime.Now; var line=now.ToString("HH:mm:ss")+"  "+message; lock(logLock) { logs.Add(line); if(logs.Count>300) logs.RemoveAt(0); LogBox.Text=string.Join(Environment.NewLine,logs); LogBox.ScrollToEnd(); try { var folder=string.IsNullOrWhiteSpace(settings.LogFolder) ? DefaultLogFolder : settings.LogFolder; Directory.CreateDirectory(folder); File.AppendAllText(Path.Combine(folder,now.ToString("yyyy-MM-dd")+".log"),now.ToString("yyyy-MM-dd HH:mm:ss")+"  "+message+Environment.NewLine,new UTF8Encoding(false)); } catch { } } }); }
         void Refresh_Click(object s, RoutedEventArgs e) { Broadcast(); Log("已发送设备发现广播"); }
-        void SelectAll_Click(object s, RoutedEventArgs e) { var online=devices.Where(x=>x.IsOnline).ToList(); bool all=online.Count>0&&online.All(x=>x.IsSelected); foreach(var d in online)d.IsSelected=!all; foreach(var d in devices.Where(x=>!x.IsOnline))d.IsSelected=false; DeviceGrid.Items.Refresh(); DistributionDeviceList.Items.Refresh(); UpdateSelectionText(); }
+        void SelectAll_Click(object s, RoutedEventArgs e) { var online=devices.Where(x=>x.IsOnline).ToList(); bool all=online.Count>0&&online.All(x=>x.IsSelected); foreach(var d in online)d.IsSelected=!all; foreach(var d in devices.Where(x=>!x.IsOnline))d.IsSelected=false; DeviceGrid.Items.Refresh(); DistributionDeviceList.Items.Refresh(); BatchUpdateDeviceList.Items.Refresh(); UpdateSelectionText(); }
         void Save_Click(object s, RoutedEventArgs e) { if(string.IsNullOrWhiteSpace(UsernameBox.Text)){MessageBox.Show("用户名不能为空。","设置不完整");return;} if(AllowCheck.IsChecked==true&&string.IsNullOrWhiteSpace(PasswordBox.Password)){MessageBox.Show("开启远程控制前必须设置控制口令。","设置不完整");return;} var logFolder=LogFolderBox.Text.Trim(); var distributionFolder=DistributionFolderBox.Text.Trim(); if(string.IsNullOrWhiteSpace(logFolder)||string.IsNullOrWhiteSpace(distributionFolder)){MessageBox.Show("请选择日志保存文件夹和文件分发接收路径。","设置不完整");return;} try { Directory.CreateDirectory(logFolder); Directory.CreateDirectory(distributionFolder); } catch(Exception ex) { MessageBox.Show("无法创建保存文件夹："+ex.Message,"设置不完整");return; } settings.Username=UsernameBox.Text.Trim(); settings.Password=PasswordBox.Password.Trim(); settings.AppPath=AppPathBox.Text.Trim(); settings.BatPath=BatPathBox.Text.Trim(); settings.LogFolder=logFolder; settings.DistributionFolder=distributionFolder; settings.AllowRemote=AllowCheck.IsChecked==true; settings.AutoHide=AutoHideCheck.IsChecked==true; if(!SaveSettingsFile()){MessageBox.Show("配置保存失败，原配置文件未被覆盖。\n\n"+settingsSaveError,"保存失败",MessageBoxButton.OK,MessageBoxImage.Error);return;} Broadcast(); Log("设置已保存，接收路径："+settings.DistributionFolder); AppDrawerHost.IsLeftDrawerOpen=false; MessageBox.Show("设置已保存。","局域网控制工具"); }
         void InstallSetup_Click(object sender, RoutedEventArgs e)
         {
@@ -329,7 +437,14 @@ namespace LanControlWpf
             try
             {
                 var startupFolder = Environment.GetFolderPath(Environment.SpecialFolder.Startup, Environment.SpecialFolderOption.DoNotVerify);
-                InstallationSetup.CreateStartupShortcut(startupFolder, Forms.Application.ExecutablePath);
+                if (InstallationSetup.IsMachineAutoRunConfigured(Forms.Application.ExecutablePath))
+                {
+                    InstallationSetup.RemoveStartupShortcutIfExists(startupFolder);
+                }
+                else
+                {
+                    InstallationSetup.CreateStartupShortcut(startupFolder, Forms.Application.ExecutablePath);
+                }
             }
             catch (Exception ex)
             {
@@ -351,10 +466,16 @@ namespace LanControlWpf
                 var previousPassword = settings.Password;
                 var previousAllowRemote = settings.AllowRemote;
                 var previousAutoHide = settings.AutoHide;
-                settings.Username = username;
+                var previousAppPath = settings.AppPath;
+                var previousBatPath = settings.BatPath;
+                settings.Username = string.IsNullOrWhiteSpace(options.Username) ? username : options.Username.Trim();
                 settings.Password = options.Password;
                 settings.AllowRemote = options.AllowRemote;
                 settings.AutoHide = options.AutoHide;
+                if (!string.IsNullOrWhiteSpace(options.AppPath))
+                    settings.AppPath = options.AppPath.Trim();
+                if (!string.IsNullOrWhiteSpace(options.BatPath))
+                    settings.BatPath = options.BatPath.Trim();
                 if (SaveSettingsFile())
                 {
                     settingsNeedsInitialSave = false;
@@ -365,7 +486,125 @@ namespace LanControlWpf
                 settings.Password = previousPassword;
                 settings.AllowRemote = previousAllowRemote;
                 settings.AutoHide = previousAutoHide;
+                settings.AppPath = previousAppPath;
+                settings.BatPath = previousBatPath;
                 return false;
+            }
+        }
+
+        async void ClearAllRecords_Click(object sender, RoutedEventArgs e)
+        {
+            if (MessageBox.Show(
+                "确定清除客户端所有历史记录吗？\n\n将清空以下内容：\n• 已保存的局域网设备列表\n• 文件分发任务记录与种子缓存（不删除已接收文件）\n• 已保存的常用 IP 方案\n• 当前运行日志与本地保存目录中的历史日志文件\n\n本机账户名、控制口令及路径设置将予以保留。",
+                "确认清除所有记录",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            ClearAllRecordsButton.IsEnabled = false;
+            try
+            {
+                // 1. 停止并清空文件分发任务记录与种子缓存
+                var managers = distributionManagers.Values.Where(x => x != null).Distinct().ToList();
+                distributionManagers.Clear();
+                distributionPeers.Clear();
+                distributionMap.Clear();
+                distributionTasks.Clear();
+                DistributionTaskList.Items.Refresh();
+
+                foreach (var manager in managers)
+                {
+                    try { await manager.StopAsync(); } catch { }
+                    try { if (torrentEngine != null) await torrentEngine.RemoveAsync(manager); } catch { }
+                }
+
+                try
+                {
+                    var torrentCacheDir = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                        "LanControlTool", "Distribution", "Torrents");
+                    if (Directory.Exists(torrentCacheDir))
+                    {
+                        foreach (var file in Directory.GetFiles(torrentCacheDir, "*.torrent"))
+                        {
+                            try { File.Delete(file); } catch { }
+                        }
+                    }
+                }
+                catch { }
+
+                // 2. 清空已保存的局域网设备记录、自定义图标缓存与常用 IP 方案
+                deviceMap.Clear();
+                ipProfiles.Clear();
+                settings.LastNetworkAdapterId = null;
+                IpProfileList.Items.Refresh();
+                RefreshGrid();
+
+                try
+                {
+                    var iconDir = DeviceVisualCatalog.GetDeviceIconsDirectory();
+                    if (Directory.Exists(iconDir))
+                    {
+                        foreach (var f in Directory.GetFiles(iconDir))
+                        {
+                            try { File.Delete(f); } catch { }
+                        }
+                    }
+                }
+                catch { }
+
+                // 3. 持久化清空后的设置，并清理可能遗留的异常备份文件
+                if (!SaveSettingsFile())
+                {
+                    MessageBox.Show("清除记录未能完整写入配置文件：\n\n" + settingsSaveError,
+                        "保存失败", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                try
+                {
+                    var appDataFolder = Path.GetDirectoryName(SettingsPath);
+                    if (!string.IsNullOrWhiteSpace(appDataFolder) && Directory.Exists(appDataFolder))
+                    {
+                        foreach (var corrupt in Directory.GetFiles(appDataFolder, "settings.json.corrupt-*"))
+                        {
+                            try { File.Delete(corrupt); } catch { }
+                        }
+                    }
+                }
+                catch { }
+
+                // 4. 清空界面运行日志与本地日志目录中的 .log 文件
+                lock (logLock)
+                {
+                    logs.Clear();
+                    LogBox.Clear();
+                    foreach (var folder in new[] { settings.LogFolder, DefaultLogFolder }
+                                 .Where(x => !string.IsNullOrWhiteSpace(x))
+                                 .Distinct(StringComparer.OrdinalIgnoreCase))
+                    {
+                        try
+                        {
+                            if (!Directory.Exists(folder)) continue;
+                            foreach (var logFile in Directory.GetFiles(folder, "*.log"))
+                            {
+                                try { File.Delete(logFile); } catch { }
+                            }
+                        }
+                        catch { }
+                    }
+                }
+
+                UpdateModuleSummaries();
+                Broadcast();
+                AppDrawerHost.IsLeftDrawerOpen = false;
+                MessageBox.Show("已清除所有客户端历史记录。", "清除完成", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            finally
+            {
+                ClearAllRecordsButton.IsEnabled = true;
             }
         }
         void Browse_Click(object s, RoutedEventArgs e) { var d=new OpenFileDialog{Filter="可执行程序 (*.exe)|*.exe|所有文件 (*.*)|*.*"}; if(d.ShowDialog()==true)AppPathBox.Text=d.FileName; }
@@ -402,7 +641,7 @@ namespace LanControlWpf
         async void CreateDistribution_Click(object s,RoutedEventArgs e) { var path=DistributionSourceBox.Text.Trim(); var targets=devices.Where(x=>x.IsSelected && x.IsOnline).ToList(); if(!File.Exists(path) && !Directory.Exists(path)){MessageBox.Show("请选择存在的文件或文件夹。","无法创建任务");return;} if(!targets.Any()){MessageBox.Show("请先选择至少一台在线接收设备。","未选择设备");return;} try { EnsureDistributionServices(); var task=new DistributionTask{Name=Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar)),SourcePath=path,SourceIp=LocalIPv4(),IsReceiving=false,TargetDeviceIds=targets.Select(x=>x.DeviceId).ToList(),Status="正在生成私有 Torrent 元数据"}; distributionTasks.Insert(0,task); distributionMap[task.Id]=task; var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"LanControlTool","Distribution","Torrents"); Directory.CreateDirectory(folder); var torrentPath=Path.Combine(folder,task.Id+".torrent"); var creator=new TorrentCreator(TorrentType.V1Only){Private=true,CreatedBy="LanControlTool",Comment="仅限局域网控制工具私有分发",Announce="udp://"+task.SourceIp+":6970/announce"}; await creator.CreateAsync(new TorrentFileSource(path),torrentPath); task.TorrentPath=torrentPath; task.TorrentUrl="http://"+task.SourceIp+":45672/torrent/"+task.Id; var torrent=Torrent.Load(torrentPath); var seedPath=File.Exists(path)?Path.GetDirectoryName(path):Path.GetDirectoryName(path.TrimEnd(Path.DirectorySeparatorChar)); var manager=torrentEngine.Contains(torrent) ? torrentEngine.Torrents.FirstOrDefault(x=>x.Torrent!=null && x.Torrent.InfoHashes.Equals(torrent.InfoHashes)) : null; if(manager==null) { manager=await torrentEngine.AddAsync(torrent,seedPath); await manager.StartAsync(); } distributionManagers[task.Id]=manager; task.HasTransferManager=true; task.Status="正在做种并发送给 "+targets.Count+" 台设备"; task.Raise("Status"); foreach(var target in targets)_=SendDistributionOffer(target,task); DistributionTaskList.Items.Refresh(); UpdateModuleSummaries(); Log("已发布文件分发任务："+task.Name+"，目标 "+targets.Count+" 台设备"); MessageBox.Show("任务已发布。目标设备收到任务后将自动加入局域网 P2P 分发。","文件分发",MessageBoxButton.OK,MessageBoxImage.Information); } catch(Exception ex) { MessageBox.Show(ex.Message,"创建 Torrent 失败",MessageBoxButton.OK,MessageBoxImage.Error); Log("创建文件分发任务失败："+ex.ToString()); } }
         void EnsureDistributionServices() { if(torrentEngine==null) torrentEngine=new ClientEngine(new EngineSettingsBuilder{AllowPortForwarding=false,AllowLocalPeerDiscovery=false,AutoSaveLoadDhtCache=false,AutoSaveLoadFastResume=true,MaximumConnections=80}.ToSettings()); if(torrentTrackerListener==null) { var tracker=new TrackerServer{AllowUnregisteredTorrents=true,AllowScrape=false}; var trackerListener=TrackerListenerFactory.CreateUdp(IPAddress.Any,6970); tracker.RegisterListener(trackerListener); trackerListener.Start(); torrentTracker=tracker; torrentTrackerListener=trackerListener; } if(distributionMetadataListener==null) { distributionMetadataListener=new TcpListener(IPAddress.Any,45672); distributionMetadataListener.Start(); _=ServeDistributionMetadata(); } }
         async Task ServeDistributionMetadata() { while(distributionMetadataListener!=null) try { var client=await distributionMetadataListener.AcceptTcpClientAsync(); _=SendDistributionMetadata(client); } catch { return; } }
-        async Task SendDistributionMetadata(TcpClient client) { using(client) using(var stream=client.GetStream()) { try { var buffer=new byte[2048]; var count=await stream.ReadAsync(buffer,0,buffer.Length); var request=Encoding.ASCII.GetString(buffer,0,count); var first=request.Split('\n').FirstOrDefault()??""; var path=first.Split(' ').Skip(1).FirstOrDefault()??""; var id=path.Split('?')[0].Trim('/').Split('/').LastOrDefault(); DistributionTask task; if(id!=null && distributionMap.TryGetValue(id,out task) && File.Exists(task.TorrentPath)) { var bytes=File.ReadAllBytes(task.TorrentPath); var header=Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: application/x-bittorrent\r\nContent-Length: "+bytes.Length+"\r\nConnection: close\r\n\r\n"); await stream.WriteAsync(header,0,header.Length); await stream.WriteAsync(bytes,0,bytes.Length); } else { var header=Encoding.ASCII.GetBytes("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); await stream.WriteAsync(header,0,header.Length); } } catch { } } }
+        async Task SendDistributionMetadata(TcpClient client) { using(client) using(var stream=client.GetStream()) { try { var buffer=new byte[2048]; var count=await stream.ReadAsync(buffer,0,buffer.Length); var request=Encoding.ASCII.GetString(buffer,0,count); var first=request.Split('\n').FirstOrDefault()??""; var path=first.Split(' ').Skip(1).FirstOrDefault()??""; if(await TryServeSetupPackageHttpAsync(path,stream))return; var id=path.Split('?')[0].Trim('/').Split('/').LastOrDefault(); DistributionTask task; if(id!=null && distributionMap.TryGetValue(id,out task) && File.Exists(task.TorrentPath)) { var bytes=File.ReadAllBytes(task.TorrentPath); var header=Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: application/x-bittorrent\r\nContent-Length: "+bytes.Length+"\r\nConnection: close\r\n\r\n"); await stream.WriteAsync(header,0,header.Length); await stream.WriteAsync(bytes,0,bytes.Length); } else { var header=Encoding.ASCII.GetBytes("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); await stream.WriteAsync(header,0,header.Length); } } catch { } } }
         async Task SendDistributionOffer(DeviceInfo d,DistributionTask task) { var result=await SendCommand(d,"distribution",PasswordBox.Password.Trim(),task.Id+"|"+task.TorrentUrl); if(result.Success)Log("已向 "+d.Username+" 发送分发任务："+task.Name); }
         async Task AcceptDistributionAsync(string value) { var parts=value.Split(new[]{'|'},2); if(parts.Length!=2)throw new Exception("分发任务格式错误"); var localTask=new DistributionTask{Id=parts[0],Name="正在接收分发任务",SourcePath=settings.DistributionFolder,IsReceiving=true,Status="正在接收 Torrent 元数据",PeerSummary="等待发布端提供元数据"}; distributionMap[localTask.Id]=localTask; await Dispatcher.InvokeAsync(()=>{ distributionTasks.Insert(0,localTask); DistributionTaskList.Items.Refresh(); }); try { if(torrentEngine==null)torrentEngine=new ClientEngine(new EngineSettingsBuilder{AllowPortForwarding=false,AllowLocalPeerDiscovery=false,AutoSaveLoadDhtCache=false,AutoSaveLoadFastResume=true,MaximumConnections=80}.ToSettings()); var folder=string.IsNullOrWhiteSpace(settings.DistributionFolder)?DefaultDistributionFolder:settings.DistributionFolder; var metadata=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"LanControlTool","Distribution","Torrents",parts[0]+".torrent"); Directory.CreateDirectory(folder); Directory.CreateDirectory(Path.GetDirectoryName(metadata)); using(var wc=new System.Net.WebClient())await wc.DownloadFileTaskAsync(new Uri(parts[1]),metadata); var torrent=Torrent.Load(metadata); localTask.Name=torrent.Name; localTask.SourcePath=folder; localTask.Status="正在加入 P2P 下载"; localTask.Raise("Name"); localTask.Raise("Status"); await Dispatcher.InvokeAsync(()=>DistributionTaskList.Items.Refresh()); var manager=torrentEngine.Contains(torrent) ? torrentEngine.Torrents.FirstOrDefault(x=>x.Torrent!=null && x.Torrent.InfoHashes.Equals(torrent.InfoHashes)) : null; if(manager==null) { manager=await torrentEngine.AddAsync(metadata,folder); await manager.StartAsync(); } distributionManagers[localTask.Id]=manager; localTask.HasTransferManager=true; _=ReportDistributionProgress(parts[0],new Uri(parts[1]).Host,manager); Log("已接收并开始下载文件分发任务："+torrent.Name+"，保存到："+folder); } catch(Exception ex) { localTask.Status="接收失败："+ex.Message; localTask.PeerSummary="请检查发布端是否在线、防火墙及接收路径空间"; localTask.Raise("Status"); localTask.Raise("PeerSummary"); await Dispatcher.InvokeAsync(()=>DistributionTaskList.Items.Refresh()); throw; } }
         async Task ReportDistributionProgress(string taskId,string sourceIp,TorrentManager manager) { while(manager!=null) { try { DistributionTask localTask; var complete=manager.Complete; if(distributionMap.TryGetValue(taskId,out localTask)) { localTask.IsTransferComplete=complete; if(complete) { localTask.IsPaused=false; localTask.Status="下载完成，正在做种（点击卡片打开文件夹）"; } else localTask.Status=localTask.IsPaused ? "下载已停止，可继续 · "+manager.Progress.ToString("F1")+"%" : "下载中 · "+manager.Progress.ToString("F1")+"%"; localTask.PeerSummary="↓ "+(manager.Monitor.DownloadRate/1024.0/1024.0).ToString("F2")+" MB/s   ↑ "+(manager.Monitor.UploadRate/1024.0/1024.0).ToString("F2")+" MB/s"; localTask.Raise("Status"); localTask.Raise("PeerSummary"); await Dispatcher.InvokeAsync(()=>{ DistributionTaskList.Items.Refresh(); UpdateModuleSummaries(); }); } var source=deviceMap.Values.FirstOrDefault(x=>x.IP==sourceIp); if(source!=null) { var value=taskId+"|"+manager.Progress.ToString("F2",System.Globalization.CultureInfo.InvariantCulture)+"|"+manager.State+"|"+manager.Monitor.DownloadRate+"|"+manager.Monitor.UploadRate; await SendCommand(source,"distribution_status",PasswordBox.Password.Trim(),value); } if(complete) return; await Task.Delay(3000); } catch { return; } } }
@@ -416,7 +655,7 @@ namespace LanControlWpf
         void CloseLogs_Click(object s,RoutedEventArgs e) { AppDrawerHost.IsRightDrawerOpen=false; }
         void ClearLog_Click(object s, RoutedEventArgs e) { lock(logLock)logs.Clear(); LogBox.Clear(); }
         void DeleteDevice_Click(object s, RoutedEventArgs e) { var item=(s as FrameworkElement)?.Tag as DeviceInfo; if(item==null)return; if(MessageBox.Show("确定删除设备“"+item.Username+"”吗？","删除设备",MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)return; DeviceInfo ignored; deviceMap.TryRemove(item.DeviceId,out ignored); SaveSettingsFile(); RefreshGrid(); Log("已删除设备："+item.Username); }
-        void DeviceCard_Click(object s, MouseButtonEventArgs e) { var item=(s as FrameworkElement)?.DataContext as DeviceInfo; if(item==null||!item.IsOnline)return; item.IsSelected=!item.IsSelected; DeviceGrid.Items.Refresh(); DistributionDeviceList.Items.Refresh(); UpdateSelectionText(); }
+        void DeviceCard_Click(object s, MouseButtonEventArgs e) { if((DateTime.UtcNow - lastCardDoubleClickUtc).TotalMilliseconds < 320) return; var item=(s as FrameworkElement)?.DataContext as DeviceInfo; if(item==null||!item.IsOnline)return; item.IsSelected=!item.IsSelected; DeviceGrid.Items.Refresh(); DistributionDeviceList.Items.Refresh(); BatchUpdateDeviceList.Items.Refresh(); UpdateSelectionText(); }
         async void RestartDeviceApp_Click(object s, RoutedEventArgs e) { var item=(s as FrameworkElement)?.Tag as DeviceInfo; if(item==null)return; var password=PasswordBox.Password.Trim(); if(string.IsNullOrWhiteSpace(password)){MessageBox.Show("请输入与目标设备相同的控制口令。","缺少口令");return;} var result=await SendCommand(item,"restart_app",password); ShowCommandResult("重启应用",new[]{result}); }
         async void RunBat_Click(object s, RoutedEventArgs e) { var item=(s as FrameworkElement)?.Tag as DeviceInfo; if(item==null)return; var password=PasswordBox.Password.Trim(); if(string.IsNullOrWhiteSpace(password)){MessageBox.Show("请输入与目标设备相同的控制口令。","缺少口令");return;} if(MessageBox.Show("确定让“"+item.Username+"”执行其本地已配置的 BAT 文件吗？","确认执行 BAT",MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)return; var result=await SendCommand(item,"run_bat",password); ShowCommandResult("执行本地 BAT",new[]{result}); }
         void WakeDevice_Click(object s, RoutedEventArgs e) { var item=(s as FrameworkElement)?.Tag as DeviceInfo; if(item==null)return; var mac=(item.Mac??"").Replace(":","").Replace("-","").Trim(); if(mac.Length!=12) { MessageBox.Show("该设备尚未上报有效的网卡 MAC 地址。请先在该设备运行一次本工具并保持在线。","无法发送 WOL",MessageBoxButton.OK,MessageBoxImage.Information); return; } try { var address=Enumerable.Range(0,6).Select(i=>Convert.ToByte(mac.Substring(i*2,2),16)).ToArray(); var packet=new byte[102]; for(int i=0;i<6;i++)packet[i]=0xFF; for(int n=0;n<16;n++)Buffer.BlockCopy(address,0,packet,6+n*6,6); using(var sender=new UdpClient()) { sender.EnableBroadcast=true; foreach(var target in BroadcastAddresses()) sender.Send(packet,packet.Length,new IPEndPoint(target,9)); } Log("已向 "+item.Username+" 发送 WOL 魔术包（"+item.Mac+"）"); MessageBox.Show("已发送开机魔术包。目标设备需在 BIOS/网卡及系统中启用网络唤醒。","远程开机",MessageBoxButton.OK,MessageBoxImage.Information); } catch(Exception ex) { MessageBox.Show(ex.Message,"WOL 发送失败",MessageBoxButton.OK,MessageBoxImage.Error); } }
@@ -564,6 +803,6 @@ namespace LanControlWpf
         async void Confirm(string action,string command="") { var targets=devices.Where(x=>x.IsSelected&&x.IsOnline).ToList(); foreach(var offline in devices.Where(x=>!x.IsOnline&&x.IsSelected))offline.IsSelected=false; if(!targets.Any()){MessageBox.Show("请先选择至少一台在线设备。","未选择设备");return;} if(string.IsNullOrWhiteSpace(PasswordBox.Password)){MessageBox.Show("请输入与目标设备相同的控制口令。","缺少口令");return;} string list=string.Join("\n",targets.Select(x=>"• "+x.Username+" ("+x.IP+")")); var commandText=action=="cmd" ? "\n\nCMD："+command : ""; if(MessageBox.Show("确定对以下 "+targets.Count+" 台设备执行“"+ActionName(action)+"”吗？"+commandText+"\n\n"+list,"确认远程操作",MessageBoxButton.YesNo,MessageBoxImage.Warning)!=MessageBoxResult.Yes)return; Log("开始"+ActionName(action)+"，共 "+targets.Count+" 台设备"); var results=await Task.WhenAll(targets.Select(d=>SendCommand(d,action,PasswordBox.Password.Trim(),command))); ShowCommandResult(ActionName(action),results); }
         async Task<CommandResult> SendCommand(DeviceInfo d,string action,string password,string command="") { try { using(var c=new TcpClient()) { var connect=c.ConnectAsync(d.IP,CommandPort); if(await Task.WhenAny(connect,Task.Delay(4000))!=connect)throw new Exception("连接超时"); using(var stream=c.GetStream()) { var challenge=await ReadJson(stream); string nonce=(string)Get(challenge,"nonce"); await WriteJson(stream,new {magic=Magic,target_id=d.DeviceId,action=action,command=command??"",proof=Proof(password,nonce,d.DeviceId,action,command)}); var response=await ReadJson(stream); var ok=response.ContainsKey("ok") && response["ok"] is bool && (bool)response["ok"]; if(!ok)throw new Exception((string)Get(response,"message")??"目标设备未确认命令"); } } Log(d.Username+" ("+d.IP+")：目标端已接受命令"); return new CommandResult{Device=d,Success=true,Message="目标端已接受命令"}; } catch(Exception ex) { Log(d.Username+" ("+d.IP+")：操作失败："+ex.Message); return new CommandResult{Device=d,Success=false,Message=ex.Message}; } }
         void ShowCommandResult(string action,IEnumerable<CommandResult> results) { var list=results.ToList(); var failed=list.Where(x=>!x.Success).ToList(); if(!failed.Any()) { MessageBox.Show(action+"命令已成功发送，目标设备已确认接收。","操作成功",MessageBoxButton.OK,MessageBoxImage.Information); return; } var detail=string.Join("\n",failed.Select(x=>"• "+x.Device.Username+"："+x.Message)); var prefix=failed.Count==list.Count ? action+"命令发送失败：" : action+"命令已部分发送成功，失败设备："; MessageBox.Show(prefix+"\n\n"+detail,"操作失败",MessageBoxButton.OK,MessageBoxImage.Warning); }
-        static string ActionName(string a) { return a=="shutdown"?"远程关机":a=="reboot"?"重启电脑":a=="cmd"?"执行 CMD":a=="run_bat"?"执行本地 BAT":a=="distribution"?"接收文件分发任务":"重启应用"; }
+        static string ActionName(string a) { return a=="shutdown"?"远程关机":a=="reboot"?"重启电脑":a=="cmd"?"执行 CMD":a=="run_bat"?"执行本地 BAT":a=="distribution"?"接收文件分发任务":a=="self_update"?"远程软件升级":"重启应用"; }
     }
 }

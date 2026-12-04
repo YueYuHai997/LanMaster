@@ -1,5 +1,5 @@
 {
-  "AllowRemote": false,
+  "AllowRemote": true,
   "AutoHide": true,
-  "Password": ""
+  "Password": "Admin"
 }

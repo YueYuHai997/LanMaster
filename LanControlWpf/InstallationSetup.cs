@@ -1,3 +1,5 @@
+using LanControlShared;
+using Microsoft.Win32;
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -13,19 +15,30 @@ namespace LanControlWpf
         [DataContract]
         internal sealed class Options
         {
-            [DataMember(IsRequired = true)]
-            public bool AllowRemote { get; set; }
+            [DataMember(IsRequired = false)]
+            public bool AllowRemote { get; set; } = InstallDefaults.DefaultAllowRemote;
 
-            [DataMember(IsRequired = true)]
-            public bool AutoHide { get; set; }
+            [DataMember(IsRequired = false)]
+            public bool AutoHide { get; set; } = InstallDefaults.DefaultAutoHide;
 
-            [DataMember(IsRequired = true)]
-            public string Password { get; set; }
+            [DataMember(IsRequired = false)]
+            public string Password { get; set; } = InstallDefaults.DefaultPassword;
+
+            [DataMember(EmitDefaultValue = false)]
+            public string Username { get; set; }
+
+            [DataMember(EmitDefaultValue = false)]
+            public string AppPath { get; set; }
+
+            [DataMember(EmitDefaultValue = false)]
+            public string BatPath { get; set; }
+
+            [DataMember(EmitDefaultValue = false)]
+            public string LogFolder { get; set; }
+
+            [DataMember(EmitDefaultValue = false)]
+            public string DistributionFolder { get; set; }
         }
-
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-        static extern uint GetPrivateProfileString(string section, string key, string defaultValue,
-            StringBuilder result, int size, string path);
 
         internal static Options ReadOptions(string path)
         {
@@ -38,54 +51,63 @@ namespace LanControlWpf
                 }
                 catch (SerializationException)
                 {
-                    throw new InvalidDataException("install.json 格式无效，请填写 AllowRemote、AutoHide 和 Password。");
+                    throw new InvalidDataException("install.json 格式无效，请填写有效的 JSON 配置。");
                 }
             }
 
-            if (options == null || options.Password == null)
-                throw new InvalidDataException("install.json 中的 Password 必须是字符串。");
+            if (options == null)
+                options = new Options();
 
-            options.Password = options.Password.Trim();
-            if (options.AllowRemote && options.Password.Length == 0)
-                throw new InvalidDataException("启用远程控制时，install.json 中的 Password 不能为空。");
+            options.Password = string.IsNullOrWhiteSpace(options.Password)
+                ? InstallDefaults.DefaultPassword
+                : options.Password.Trim();
 
             return options;
         }
 
         internal static string ResolveUsername(string applicationData)
         {
-            try
-            {
-                var directory = Path.Combine(applicationData, "feiq");
-                var iniPath = Path.Combine(directory, "feiq.ini");
-                if (ReadFeiqIni(iniPath, "ReadCfgFromXml") != "0")
-                {
-                    var xmlPath = ReadFeiqIni(iniPath, "xmlFileSavePath");
-                    xmlPath = Path.Combine(directory, string.IsNullOrWhiteSpace(xmlPath) ? "FeiqCfg.xml" : xmlPath);
-
-                    var document = new XmlDocument();
-                    using (var reader = XmlReader.Create(xmlPath))
-                        document.Load(reader);
-
-                    var nickname = document.SelectSingleNode("/FeiqConfig/NICKNAMESTR_STR")?.InnerText.Trim();
-                    if (!string.IsNullOrWhiteSpace(nickname))
-                        return nickname;
-                }
-            }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException ||
-                                       ex is XmlException || ex is ArgumentException || ex is NotSupportedException)
-            {
-                System.Diagnostics.Debug.WriteLine("无法读取飞秋配置：" + ex.Message);
-            }
-
-            return Environment.UserName;
+            bool ignored;
+            return InstallDefaults.ResolveUsername(applicationData, out ignored);
         }
 
-        static string ReadFeiqIni(string path, string key)
+        internal static bool IsMachineAutoRunConfigured(string executablePath)
         {
-            var value = new StringBuilder(32768);
-            GetPrivateProfileString("FeiQConfigInfo", key, "", value, value.Capacity, path);
-            return value.ToString().Trim();
+            foreach (var view in Environment.Is64BitOperatingSystem
+                         ? new[] { RegistryView.Registry64, RegistryView.Registry32 }
+                         : new[] { RegistryView.Registry32 })
+            {
+                try
+                {
+                    using (var baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+                    using (var runKey = baseKey.OpenSubKey(AppMetadata.AutoRunRegistrySubKey, false))
+                    {
+                        var val = Convert.ToString(runKey?.GetValue(AppMetadata.AutoRunValueName));
+                        if (!string.IsNullOrWhiteSpace(val) &&
+                            val.IndexOf(executablePath, StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            return true;
+                        }
+                    }
+                }
+                catch
+                {
+                }
+            }
+            return false;
+        }
+
+        internal static void RemoveStartupShortcutIfExists(string startupFolder)
+        {
+            try
+            {
+                var shortcutPath = Path.Combine(startupFolder, "LanControlTool.lnk");
+                if (File.Exists(shortcutPath))
+                    File.Delete(shortcutPath);
+            }
+            catch
+            {
+            }
         }
 
         internal static void CreateStartupShortcut(string startupFolder, string executablePath)

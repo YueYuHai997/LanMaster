@@ -120,19 +120,20 @@
 			<Setter Property="Cursor" Value="Hand" />
 		</Style>
 		<Style x:Key="DeviceCard" TargetType="Border">
-			<Setter Property="Background" Value="#FFFFFF" />
-			<Setter Property="BorderBrush" Value="#DCE3EE" />
-			<Setter Property="BorderThickness" Value="1" />
+			<Setter Property="Background" Value="{Binding CardTintBrush}" />
+			<Setter Property="BorderBrush" Value="{Binding CardBorderTintBrush}" />
+			<Setter Property="BorderThickness" Value="1.2" />
 			<Setter Property="Opacity" Value="1" />
 			<Setter Property="Cursor" Value="Hand" />
 			<Style.Triggers>
 				<DataTrigger Binding="{Binding IsSelected}" Value="True">
-					<Setter Property="BorderBrush" Value="#3F51B5" />
-					<Setter Property="BorderThickness" Value="2" />
-					<Setter Property="Background" Value="#F1F3FF" />
+					<Setter Property="BorderBrush" Value="{Binding AccentBrush}" />
+					<Setter Property="BorderThickness" Value="2.5" />
+					<Setter Property="Background" Value="{Binding AvatarBackgroundBrush}" />
 				</DataTrigger>
 				<DataTrigger Binding="{Binding IsOnline}" Value="False">
 					<Setter Property="Background" Value="#EEF1F5" />
+					<Setter Property="BorderBrush" Value="#DCE3EE" />
 					<Setter Property="Opacity" Value="0.58" />
 				</DataTrigger>
 			</Style.Triggers>
@@ -147,9 +148,9 @@
 			<Setter Property="Cursor" Value="Hand" />
 			<Style.Triggers>
 				<DataTrigger Binding="{Binding IsSelected}" Value="True">
-					<Setter Property="BorderBrush" Value="#3F51B5" />
+					<Setter Property="BorderBrush" Value="{Binding AccentBrush}" />
 					<Setter Property="BorderThickness" Value="1.5" />
-					<Setter Property="Background" Value="#EEF1FF" />
+					<Setter Property="Background" Value="{Binding CardTintBrush}" />
 				</DataTrigger>
 				<DataTrigger Binding="{Binding IsOnline}" Value="False">
 					<Setter Property="Background" Value="#F1F3F7" />
@@ -159,7 +160,7 @@
 			</Style.Triggers>
 		</Style>
 		<Style x:Key="SelectionMark" TargetType="Border">
-			<Setter Property="Background" Value="#3F51B5" />
+			<Setter Property="Background" Value="{Binding AccentBrush}" />
 			<Setter Property="Opacity" Value="0" />
 			<Style.Triggers>
 				<DataTrigger Binding="{Binding IsSelected}" Value="True">
@@ -190,6 +191,31 @@
 			<Style.Triggers>
 				<DataTrigger Binding="{Binding HasApp}" Value="False">
 					<Setter Property="Foreground" Value="#C62828" />
+					<Setter Property="FontWeight" Value="SemiBold" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
+		<Style x:Key="DeviceVersionBadge" TargetType="Border">
+			<Setter Property="Background" Value="#EEF2FF" />
+			<Setter Property="CornerRadius" Value="5" />
+			<Setter Property="Padding" Value="5,1" />
+			<Setter Property="Margin" Value="6,0,0,0" />
+			<Setter Property="VerticalAlignment" Value="Center" />
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding VersionBadgeText}" Value="">
+					<Setter Property="Visibility" Value="Collapsed" />
+				</DataTrigger>
+				<DataTrigger Binding="{Binding HasVersionMismatch}" Value="True">
+					<Setter Property="Background" Value="#FEF3C7" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
+		<Style x:Key="DeviceVersionText" TargetType="TextBlock">
+			<Setter Property="Foreground" Value="#3F51B5" />
+			<Setter Property="FontSize" Value="11" />
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding HasVersionMismatch}" Value="True">
+					<Setter Property="Foreground" Value="#B45309" />
 					<Setter Property="FontWeight" Value="SemiBold" />
 				</DataTrigger>
 			</Style.Triggers>
@@ -286,6 +312,7 @@
 							<StackPanel>
 								<TextBlock Text="本机设置" FontSize="22" FontWeight="SemiBold" />
 								<TextBlock Text="身份、权限与本地保存位置" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+								<TextBlock x:Name="InstallStatusText" FontSize="12" Foreground="#3F51B5" Margin="0,5,0,0" TextWrapping="Wrap" />
 							</StackPanel>
 							<Button Grid.Column="1" Style="{StaticResource DrawerIconButton}" Click="CloseSettings_Click" ToolTip="关闭设置">
 								<materialDesign:PackIcon Kind="Close" Width="22" Height="22" />
@@ -349,6 +376,25 @@
 								<Button Content="一键安装配置" Margin="10,0,0,0" Style="{StaticResource SecondaryButton}" Click="InstallSetup_Click"
 								        ToolTip="读取程序目录下的 install.json，保存安装设置并添加当前用户的登录启动快捷方式" />
 							</StackPanel>
+
+							<Separator Margin="0,24,0,16" />
+							<TextBlock Text="记录管理" FontSize="17" FontWeight="SemiBold" />
+							<TextBlock Text="一键清空已保存的设备列表、文件分发任务记录与种子缓存、常用 IP 方案及本地运行日志文件（保留当前身份口令与路径设置）。"
+							           Style="{StaticResource MutedText}"
+							           FontSize="12.5"
+							           LineHeight="19"
+							           TextWrapping="Wrap"
+							           Margin="0,6,0,12" />
+							<Button x:Name="ClearAllRecordsButton"
+							        HorizontalAlignment="Left"
+							        Margin="0"
+							        Style="{StaticResource DangerButton}"
+							        Click="ClearAllRecords_Click">
+								<StackPanel Orientation="Horizontal">
+									<materialDesign:PackIcon Kind="DeleteSweepOutline" Width="18" Height="18" Margin="0,0,7,0" VerticalAlignment="Center" />
+									<TextBlock Text="清除所有记录" VerticalAlignment="Center" />
+								</StackPanel>
+							</Button>
 						</StackPanel>
 					</ScrollViewer>
 				</DockPanel>
@@ -418,7 +464,12 @@
 								<materialDesign:PackIcon Kind="Lan" Width="24" Height="24" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
 							</Border>
 							<StackPanel VerticalAlignment="Center">
-								<TextBlock Text="局域网控制工具" FontSize="21" FontWeight="SemiBold" Foreground="White" />
+								<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+									<TextBlock Text="局域网控制工具" FontSize="21" FontWeight="SemiBold" Foreground="White" />
+									<Border Background="#28FFFFFF" CornerRadius="6" Padding="7,2" Margin="9,2,0,0" VerticalAlignment="Center">
+										<TextBlock x:Name="HeaderVersionText" Text="v1.0.3" FontSize="11" FontWeight="SemiBold" Foreground="#E0E7FF" />
+									</Border>
+								</StackPanel>
 								<TextBlock Text="设备远程控制与实用工具箱" FontSize="12" Foreground="#C7D2FE" Margin="0,2,0,0" />
 							</StackPanel>
 						</StackPanel>
@@ -480,6 +531,7 @@
 							</Grid.ColumnDefinitions>
 							<StackPanel VerticalAlignment="Center">
 								<TextBlock Text="设备与远程控制" FontSize="20" FontWeight="SemiBold" />
+								<TextBlock Text="单击卡片选择设备 · 双击卡片或点击右上角气泡发起无痕图文对话 · 右键可更换图标与颜色" FontSize="12" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
 							</StackPanel>
 							<StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
 								<Button Style="{StaticResource SecondaryButton}" Click="Refresh_Click">
@@ -509,14 +561,32 @@
 								<ItemsControl.ItemTemplate>
 									<DataTemplate>
 										<Border Style="{StaticResource DeviceCard}"
-                                                Width="210"
-                                                Height="166"
+                                                Width="214"
+                                                Height="174"
                                                 Margin="7"
-                                                Padding="14"
-                                                CornerRadius="10"
+                                                Padding="13"
+                                                CornerRadius="12"
+                                                MouseLeftButtonDown="DeviceCard_MouseLeftButtonDown"
                                                 MouseLeftButtonUp="DeviceCard_Click">
 											<Border.ContextMenu>
 												<ContextMenu Style="{StaticResource DeviceContextMenu}">
+													<MenuItem Style="{StaticResource DeviceMenuItem}" Tag="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" IsEnabled="{Binding PlacementTarget.DataContext.IsOnline, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Click="OpenDeviceChat_Click">
+														<MenuItem.Header>
+															<StackPanel Orientation="Horizontal">
+																<materialDesign:PackIcon Kind="MessageTextOutline" Width="19" Height="19" Margin="0,0,11,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+																<TextBlock Text="打开即时对话" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+															</StackPanel>
+														</MenuItem.Header>
+													</MenuItem>
+													<MenuItem Style="{StaticResource DeviceMenuItem}" Tag="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Click="CustomizeDeviceAppearance_Click">
+														<MenuItem.Header>
+															<StackPanel Orientation="Horizontal">
+																<materialDesign:PackIcon Kind="PaletteOutline" Width="19" Height="19" Margin="0,0,11,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+																<TextBlock Text="设置图标与颜色…" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+															</StackPanel>
+														</MenuItem.Header>
+													</MenuItem>
+													<Separator Style="{StaticResource DeviceMenuSeparator}" />
 													<MenuItem Style="{StaticResource DeviceMenuItem}" Tag="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}" IsEnabled="{Binding PlacementTarget.DataContext.IsOnline, RelativeSource={RelativeSource AncestorType=ContextMenu}}" Click="RestartDeviceApp_Click">
 														<MenuItem.Header>
 															<StackPanel Orientation="Horizontal">
@@ -564,15 +634,61 @@
 														<ColumnDefinition Width="*" />
 														<ColumnDefinition Width="Auto" />
 													</Grid.ColumnDefinitions>
-													<TextBlock Style="{StaticResource OnlineStatus}" Text="{Binding OnlineStatus}" FontSize="12" />
-													<Border Grid.Column="1" Style="{StaticResource SelectionMark}" Width="22" Height="22" CornerRadius="11" ToolTip="已选择">
-														<TextBlock Text="✓" Foreground="White" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
-													</Border>
+													<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+														<TextBlock Style="{StaticResource OnlineStatus}" Text="{Binding OnlineStatus}" FontSize="12" VerticalAlignment="Center" />
+														<Border Style="{StaticResource DeviceVersionBadge}" ToolTip="{Binding VersionTooltip}">
+															<TextBlock Style="{StaticResource DeviceVersionText}" Text="{Binding VersionBadgeText}" />
+														</Border>
+													</StackPanel>
+													<StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+														<Border Width="24"
+														        Height="24"
+														        CornerRadius="12"
+														        Background="#FFFFFF"
+														        BorderBrush="{Binding CardBorderTintBrush}"
+														        BorderThickness="1"
+														        Margin="0,0,5,0"
+														        ToolTip="点击发起即时对话"
+														        MouseLeftButtonDown="QuickChatIcon_MouseLeftButtonDown"
+														        MouseLeftButtonUp="QuickChatIcon_MouseLeftButtonUp">
+															<materialDesign:PackIcon Kind="MessageTextOutline"
+															                         Width="14"
+															                         Height="14"
+															                         Foreground="{Binding AccentBrush}"
+															                         HorizontalAlignment="Center"
+															                         VerticalAlignment="Center" />
+														</Border>
+														<Border Style="{StaticResource SelectionMark}" Width="22" Height="22" CornerRadius="11" ToolTip="已选择">
+															<TextBlock Text="✓" Foreground="White" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+														</Border>
+													</StackPanel>
 												</Grid>
 												<StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-													<materialDesign:PackIcon Kind="MonitorMultiple" Width="42" Height="42" Foreground="#3F51B5" HorizontalAlignment="Center" />
-													<TextBlock Text="{Binding Username}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,5,0,1" />
-													<TextBlock Text="{Binding IP}" Style="{StaticResource MutedText}" HorizontalAlignment="Center" />
+													<Border Width="52"
+													        Height="52"
+													        CornerRadius="14"
+													        Background="{Binding AvatarBackgroundBrush}"
+													        HorizontalAlignment="Center">
+														<Grid>
+															<materialDesign:PackIcon Kind="{Binding PackIconKindValue}"
+															                         Visibility="{Binding PresetIconVisibility}"
+															                         Width="31"
+															                         Height="31"
+															                         Foreground="{Binding AccentBrush}"
+															                         HorizontalAlignment="Center"
+															                         VerticalAlignment="Center" />
+															<Image Source="{Binding CustomIconImage}"
+															       Visibility="{Binding CustomIconVisibility}"
+															       Width="34"
+															       Height="34"
+															       Stretch="Uniform"
+															       RenderOptions.BitmapScalingMode="HighQuality"
+															       HorizontalAlignment="Center"
+															       VerticalAlignment="Center" />
+														</Grid>
+													</Border>
+													<TextBlock Text="{Binding Username}" FontSize="15.5" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,1" TextTrimming="CharacterEllipsis" MaxWidth="184" />
+													<TextBlock Text="{Binding IP}" Style="{StaticResource MutedText}" FontSize="12" HorizontalAlignment="Center" />
 												</StackPanel>
 												<Grid Grid.Row="2">
 													<Grid.ColumnDefinitions>
@@ -737,6 +853,51 @@
 										</Border>
 									</Grid>
 								</Border>
+
+								<!-- 模块卡片 3：批量软件更新 -->
+								<Border Style="{StaticResource ModuleEntryCard}"
+                                        Width="360"
+                                        Height="208"
+                                        Margin="0,0,18,18"
+                                        MouseLeftButtonUp="OpenBatchUpdateModule_Click">
+									<Grid>
+										<Grid.RowDefinitions>
+											<RowDefinition Height="Auto" />
+											<RowDefinition Height="*" />
+											<RowDefinition Height="Auto" />
+										</Grid.RowDefinitions>
+										<Grid>
+											<Grid.ColumnDefinitions>
+												<ColumnDefinition Width="Auto" />
+												<ColumnDefinition Width="*" />
+												<ColumnDefinition Width="Auto" />
+											</Grid.ColumnDefinitions>
+											<Border Width="48" Height="48" CornerRadius="12" Background="#ECFDF5">
+												<materialDesign:PackIcon Kind="CloudUploadOutline" Width="25" Height="25" Foreground="#15803D" HorizontalAlignment="Center" VerticalAlignment="Center" />
+											</Border>
+											<StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0">
+												<TextBlock Text="批量软件更新" FontSize="18" FontWeight="SemiBold" Foreground="#1E293B" />
+												<TextBlock Text="远程静默升级与旧版 exe 自动转正清理" FontSize="12" Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+											</StackPanel>
+											<materialDesign:PackIcon Grid.Column="2" Kind="ChevronRight" Width="24" Height="24" Foreground="#94A3B8" VerticalAlignment="Center" />
+										</Grid>
+										<TextBlock Grid.Row="1"
+                                                   Text="一键将新版安装包推送至局域网多台设备后台静默升级；对于早期便携式 exe 老版本，支持自动安装新版并清除旧程序文件。"
+                                                   Style="{StaticResource MutedText}"
+                                                   FontSize="13"
+                                                   LineHeight="20"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,14,0,10" />
+										<Border Grid.Row="2" Background="#ECFDF5" CornerRadius="8" Padding="10,6">
+											<TextBlock x:Name="ModuleUpdateSummaryText"
+                                                       Text="点击进入选择安装包并批量升级在线设备"
+                                                       FontSize="12"
+                                                       Foreground="#15803D"
+                                                       FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" />
+										</Border>
+									</Grid>
+								</Border>
 							</WrapPanel>
 						</ScrollViewer>
 					</Grid>
@@ -842,7 +1003,12 @@
 																	<ColumnDefinition Width="Auto" />
 																	<ColumnDefinition Width="Auto" />
 																</Grid.ColumnDefinitions>
-																<materialDesign:PackIcon Kind="MonitorMultiple" Width="22" Height="22" Foreground="#3F51B5" VerticalAlignment="Center" Margin="0,0,10,0" />
+																<Border Width="32" Height="32" CornerRadius="8" Background="{Binding AvatarBackgroundBrush}" VerticalAlignment="Center" Margin="0,0,10,0">
+																	<Grid>
+																		<materialDesign:PackIcon Kind="{Binding PackIconKindValue}" Visibility="{Binding PresetIconVisibility}" Width="19" Height="19" Foreground="{Binding AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+																		<Image Source="{Binding CustomIconImage}" Visibility="{Binding CustomIconVisibility}" Width="21" Height="21" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" />
+																	</Grid>
+																</Border>
 																<StackPanel Grid.Column="1" VerticalAlignment="Center">
 																	<TextBlock Text="{Binding Username}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
 																	<TextBlock Text="{Binding IP}" Style="{StaticResource MutedText}" FontSize="12" />
@@ -1062,6 +1228,190 @@
 																	<Button Content="删除" Style="{StaticResource SecondaryButton}" Foreground="#C62828" Padding="12,6" Tag="{Binding}" Click="DeleteIpProfile_Click" />
 																</StackPanel>
 															</Grid>
+														</Border>
+													</DataTemplate>
+												</ItemsControl.ItemTemplate>
+											</ItemsControl>
+										</ScrollViewer>
+									</Grid>
+								</Grid>
+							</materialDesign:Card>
+						</Grid>
+					</Grid>
+
+					<!-- 2D. 子模块详情页：批量软件更新 -->
+					<Grid x:Name="BatchUpdateModuleView" Visibility="Collapsed">
+						<Grid.RowDefinitions>
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="*" />
+						</Grid.RowDefinitions>
+
+						<materialDesign:Card Padding="16,12" Margin="0,0,0,14">
+							<Grid>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="Auto" />
+									<ColumnDefinition Width="*" />
+								</Grid.ColumnDefinitions>
+								<Button Style="{StaticResource SecondaryButton}" Margin="0,0,14,0" Click="BackToModules_Click">
+									<StackPanel Orientation="Horizontal">
+										<materialDesign:PackIcon Kind="ArrowLeft" Width="18" Height="18" Margin="0,0,6,0" />
+										<TextBlock Text="返回模块" />
+									</StackPanel>
+								</Button>
+								<StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+									<materialDesign:PackIcon Kind="CloudUploadOutline" Width="23" Height="23" Foreground="#15803D" Margin="0,1,9,0" VerticalAlignment="Center" />
+									<StackPanel VerticalAlignment="Center">
+										<TextBlock Text="批量软件更新" FontSize="19" FontWeight="SemiBold" />
+										<TextBlock Text="自动兼容旧版免安装 exe 客户端（安装新版后自动清理旧文件）与标准安装版静默覆盖升级" FontSize="12" Style="{StaticResource MutedText}" />
+									</StackPanel>
+								</StackPanel>
+							</Grid>
+						</materialDesign:Card>
+
+						<Grid Grid.Row="1">
+							<Grid.ColumnDefinitions>
+								<ColumnDefinition Width="460" />
+								<ColumnDefinition Width="*" />
+							</Grid.ColumnDefinitions>
+
+							<!-- 左侧：安装包、鉴权口令与目标设备选择 -->
+							<materialDesign:Card Padding="18" Margin="0,0,16,0">
+								<Grid>
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="*" />
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="Auto" />
+									</Grid.RowDefinitions>
+
+									<StackPanel Grid.Row="0">
+										<TextBlock Text="1. 选择升级安装包" FontSize="15.5" FontWeight="SemiBold" />
+										<Grid Margin="0,7,0,4">
+											<Grid.ColumnDefinitions>
+												<ColumnDefinition Width="*" />
+												<ColumnDefinition Width="Auto" />
+											</Grid.ColumnDefinitions>
+											<TextBox x:Name="UpdatePackagePathBox"
+											         IsReadOnly="True"
+											         materialDesign:HintAssist.Hint="选择 LanControlToolSetup.exe" />
+											<Button Grid.Column="1" Content="选择安装包" Style="{StaticResource SecondaryButton}" Click="ChooseUpdatePackage_Click" />
+										</Grid>
+										<TextBlock x:Name="UpdatePackageInfoText"
+										           Text="已自动匹配当前版本安装包"
+										           FontSize="12"
+										           Foreground="#15803D"
+										           FontWeight="SemiBold"
+										           TextWrapping="Wrap" />
+									</StackPanel>
+
+									<StackPanel Grid.Row="1" Margin="0,12,0,0">
+										<TextBlock Text="2. 目标设备远程口令与策略" FontSize="15.5" FontWeight="SemiBold" />
+										<PasswordBox x:Name="BatchUpdatePasswordBox"
+										             Margin="0,6,0,4"
+										             materialDesign:HintAssist.Hint="目标设备当前控制口令（默认 Admin，老版本若为 123456 可在此输入）" />
+										<CheckBox x:Name="UnifyDefaultConfigCheck"
+										          IsChecked="False"
+										          Margin="0,4,0,0"
+										          Content="升级后将目标设备口令统一重置为 Admin（并开启可控制与最小化）" />
+									</StackPanel>
+
+									<Grid Grid.Row="2" Margin="0,14,0,8">
+										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="*" />
+											<ColumnDefinition Width="Auto" />
+										</Grid.ColumnDefinitions>
+										<TextBlock Text="3. 目标设备" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+										<StackPanel Grid.Column="1" Orientation="Horizontal">
+											<Button Content="仅选旧版" Style="{StaticResource SecondaryButton}" Padding="10,4" Margin="2" Click="SelectOutdatedDevices_Click" ToolTip="一键勾选版本号低于当前安装包或未安装式的旧版在线设备" />
+											<Button Content="全选 / 取消" Style="{StaticResource SecondaryButton}" Padding="10,4" Margin="2" Click="SelectAll_Click" />
+											<Button Content="刷新" Style="{StaticResource SecondaryButton}" Padding="10,4" Margin="2" Click="Refresh_Click" />
+										</StackPanel>
+									</Grid>
+
+									<Border Grid.Row="3" Background="#F8F9FC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="8">
+										<ScrollViewer VerticalScrollBarVisibility="Auto">
+											<ItemsControl x:Name="BatchUpdateDeviceList">
+												<ItemsControl.ItemTemplate>
+													<DataTemplate>
+														<Border Style="{StaticResource CompactDeviceRow}" MouseLeftButtonUp="DeviceCard_Click">
+															<Grid>
+																<Grid.ColumnDefinitions>
+																	<ColumnDefinition Width="Auto" />
+																	<ColumnDefinition Width="*" />
+																	<ColumnDefinition Width="Auto" />
+																	<ColumnDefinition Width="Auto" />
+																	<ColumnDefinition Width="Auto" />
+																</Grid.ColumnDefinitions>
+																<Border Width="32" Height="32" CornerRadius="8" Background="{Binding AvatarBackgroundBrush}" VerticalAlignment="Center" Margin="0,0,10,0">
+																	<Grid>
+																		<materialDesign:PackIcon Kind="{Binding PackIconKindValue}" Visibility="{Binding PresetIconVisibility}" Width="19" Height="19" Foreground="{Binding AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+																		<Image Source="{Binding CustomIconImage}" Visibility="{Binding CustomIconVisibility}" Width="21" Height="21" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" />
+																	</Grid>
+																</Border>
+																<StackPanel Grid.Column="1" VerticalAlignment="Center">
+																	<TextBlock Text="{Binding Username}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+																	<TextBlock Text="{Binding IP}" Style="{StaticResource MutedText}" FontSize="12" />
+																</StackPanel>
+																<Border Grid.Column="2" Style="{StaticResource DeviceVersionBadge}" Margin="6,0" ToolTip="{Binding VersionTooltip}">
+																	<TextBlock Style="{StaticResource DeviceVersionText}" Text="{Binding VersionBadgeText}" />
+																</Border>
+																<TextBlock Grid.Column="3" Text="{Binding OnlineStatus}" Style="{StaticResource OnlineStatus}" FontSize="12" VerticalAlignment="Center" Margin="4,0,10,0" />
+																<Border Grid.Column="4" Style="{StaticResource SelectionMark}" Width="20" Height="20" CornerRadius="10" VerticalAlignment="Center">
+																	<TextBlock Text="✓" Foreground="White" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+																</Border>
+															</Grid>
+														</Border>
+													</DataTemplate>
+												</ItemsControl.ItemTemplate>
+											</ItemsControl>
+										</ScrollViewer>
+									</Border>
+
+									<Border Grid.Row="4" Background="#ECFDF5" CornerRadius="8" Padding="11,8" Margin="0,10,0,10">
+										<TextBlock x:Name="BatchUpdateHintText" Text="请在上方选择需要升级的在线设备" Foreground="#15803D" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+									</Border>
+
+									<Button x:Name="StartBatchUpdateButton" Grid.Row="5" HorizontalAlignment="Stretch" Style="{StaticResource PrimaryButton}" Click="StartBatchUpdate_Click">
+										<StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+											<materialDesign:PackIcon Kind="CloudUploadOutline" Width="19" Height="19" Margin="0,0,8,0" />
+											<TextBlock Text="一键推送安装 / 升级" />
+										</StackPanel>
+									</Button>
+								</Grid>
+							</materialDesign:Card>
+
+							<!-- 右侧：批量升级实时状态列表 -->
+							<materialDesign:Card Grid.Column="1" Padding="18">
+								<Grid>
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="*" />
+									</Grid.RowDefinitions>
+									<StackPanel>
+										<TextBlock Text="批量升级进度追踪" FontSize="17" FontWeight="SemiBold" />
+										<TextBlock Text="实时监控安装包分发、旧版自动清理转换及新版本重连上线状态" FontSize="12" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+									</StackPanel>
+									<Grid Grid.Row="1" Margin="0,12,0,0">
+										<TextBlock x:Name="BatchUpdateEmptyText"
+										           Text="暂无批量更新任务。在左侧点击“仅选旧版”并点击“一键推送安装 / 升级”，即可将所有老版本或低版本设备统一升级为标准安装版。"
+										           Style="{StaticResource MutedText}"
+										           HorizontalAlignment="Center"
+										           VerticalAlignment="Center"
+										           TextAlignment="Center"
+										           TextWrapping="Wrap"
+										           MaxWidth="390" />
+										<ScrollViewer VerticalScrollBarVisibility="Auto">
+											<ItemsControl x:Name="BatchUpdateTaskList">
+												<ItemsControl.ItemTemplate>
+													<DataTemplate>
+														<Border Background="#FAFBFD" BorderBrush="#DEE3EC" BorderThickness="1" CornerRadius="9" Padding="14,11" Margin="0,0,0,10">
+															<StackPanel>
+																<TextBlock Text="{Binding HeaderSummary}" FontSize="14.5" FontWeight="SemiBold" Foreground="#1E293B" TextTrimming="CharacterEllipsis" />
+																<TextBlock Text="{Binding StatusText}" Foreground="{Binding StageColor}" FontWeight="SemiBold" Margin="0,5,0,0" TextWrapping="Wrap" />
+																<TextBlock Text="{Binding DetailText}" Style="{StaticResource MutedText}" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" />
+															</StackPanel>
 														</Border>
 													</DataTemplate>
 												</ItemsControl.ItemTemplate>

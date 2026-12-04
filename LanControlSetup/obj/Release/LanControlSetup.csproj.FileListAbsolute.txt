@@ -1,0 +1,10 @@
+D:\Works\LanMaster\LanControlSetup\bin\Release\LanControlToolSetup.exe
+D:\Works\LanMaster\LanControlSetup\obj\Release\LanControlSetup.csproj.AssemblyReference.cache
+D:\Works\LanMaster\LanControlSetup\obj\Release\SetupWindow.baml
+D:\Works\LanMaster\LanControlSetup\obj\Release\App.baml
+D:\Works\LanMaster\LanControlSetup\obj\Release\SetupWindow.g.cs
+D:\Works\LanMaster\LanControlSetup\obj\Release\App.g.cs
+D:\Works\LanMaster\LanControlSetup\obj\Release\LanControlToolSetup_MarkupCompile.cache
+D:\Works\LanMaster\LanControlSetup\obj\Release\LanControlToolSetup.g.resources
+D:\Works\LanMaster\LanControlSetup\obj\Release\LanControlSetup.csproj.CoreCompileInputs.cache
+D:\Works\LanMaster\LanControlSetup\obj\Release\LanControlToolSetup.exe

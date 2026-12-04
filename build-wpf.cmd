@@ -1,12 +1,5 @@
 @echo off
 setlocal
-set "MSBUILD=C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe"
-if not exist "%MSBUILD%" (
-  echo MSBuild was not found.
-  exit /b 1
-)
-"%MSBUILD%" "LanControlWpf\LanControlWpf.csproj" /restore /t:Rebuild /p:Configuration=Release /v:minimal
+chcp 65001 >nul
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\build-installer.ps1" %*
 if errorlevel 1 exit /b %errorlevel%
-if not exist "release" mkdir "release"
-copy /y "LanControlWpf\bin\Release\LanControlTool.exe" "release\LanControlTool.exe" >nul
-echo Build complete: release\LanControlTool.exe

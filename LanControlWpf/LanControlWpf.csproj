@@ -43,11 +43,23 @@
   </ItemGroup>
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml" />
+    <Compile Include="..\Shared\AppMetadata.cs">
+      <Link>AppMetadata.cs</Link>
+    </Compile>
+    <Compile Include="..\Shared\InstallDefaults.cs">
+      <Link>InstallDefaults.cs</Link>
+    </Compile>
     <Compile Include="App.xaml.cs" />
     <Compile Include="MainWindow.xaml.cs" />
+    <Compile Include="MainWindow.BatchUpdate.cs" />
+    <Compile Include="MainWindow.Chat.cs" />
+    <Compile Include="ChatWindow.cs" />
+    <Compile Include="DeviceVisualCatalog.cs" />
+    <Compile Include="DeviceAppearanceDialog.cs" />
     <Compile Include="ModernMessageBox.cs" />
     <Compile Include="Models.cs" />
     <Compile Include="FileDistributionService.cs" />
+    <Compile Include="BatchUpdateModels.cs" />
     <Compile Include="InstallationSetup.cs" />
     <Page Include="MainWindow.xaml" />
   </ItemGroup>

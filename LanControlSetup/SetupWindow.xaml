@@ -1,0 +1,513 @@
+<Window x:Class="LanControlSetup.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="局域网控制工具 安装与配置向导"
+        Width="740"
+        Height="660"
+        MinWidth="660"
+        MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Background="#F4F6FA"
+        FontFamily="Microsoft YaHei UI"
+        SnapsToDevicePixels="True"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <Style x:Key="SetupPrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#3F51B5" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="26,9" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#33429B" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SetupDangerButton" TargetType="Button" BasedOn="{StaticResource SetupPrimaryButton}">
+            <Setter Property="Background" Value="#C62828" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#A51F1F" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SetupSecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="#344054" />
+            <Setter Property="BorderBrush" Value="#D0D7E2" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Padding" Value="13,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#EEF1FF" />
+                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="#3F51B5" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SetupInputBox" TargetType="TextBox">
+            <Setter Property="Height" Value="33" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#1E293B" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="#F8FAFC" />
+        </Style>
+
+        <Style x:Key="FieldLabelText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+
+        <Style x:Key="OptionCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#1E293B" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,6,18,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="62" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶部品牌栏 -->
+        <Border Grid.Row="0" Background="#263B73" Padding="24,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Width="44" Height="44" CornerRadius="11" Background="#3F51B5" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <TextBlock Text="LAN" FontSize="14" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="HeaderTitleText" Text="局域网控制工具 安装与配置向导" FontSize="19" FontWeight="SemiBold" Foreground="White" />
+                        <Border Background="#2BFFFFFF" CornerRadius="6" Padding="8,2" Margin="10,2,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="HeaderVersionBadge" Text="v1.0.3" FontSize="11.5" FontWeight="SemiBold" Foreground="#E0E7FF" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock x:Name="HeaderSubtitleText" Text="摩诘创新 MoreGet · 一步完成软件参数设定、自动开机自启与统一目录安装" FontSize="12" Foreground="#C7D2FE" Margin="0,3,0,0" />
+                </StackPanel>
+
+                <Border x:Name="ModePillBorder" Grid.Column="2" Background="#1FFFFFFF" CornerRadius="12" Padding="12,5" VerticalAlignment="Center">
+                    <TextBlock x:Name="ModePillText" Text="全新安装" FontSize="12.5" FontWeight="SemiBold" Foreground="White" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 中部主内容区 -->
+        <Grid Grid.Row="1" Margin="20,14,20,12">
+            <!-- 视图 1：安装与运行参数配置页 -->
+            <ScrollViewer x:Name="InstallConfigPage" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                <StackPanel>
+                    <!-- 状态横幅 -->
+                    <Border x:Name="StatusBannerBorder"
+                            Background="#EEF2FF"
+                            BorderBrush="#C7D2FE"
+                            BorderThickness="1"
+                            CornerRadius="9"
+                            Padding="13,9"
+                            Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="StatusBannerTitle"
+                                           Text="标准安装与开机自启配置"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#263B73" />
+                                <TextBlock x:Name="StatusBannerDesc"
+                                           Text="安装完成后将自动加入系统开机自启并放行防火墙；后续更新直接运行新版安装包即可覆盖升级。"
+                                           FontSize="12"
+                                           Foreground="#475569"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#DCFCE7" BorderBrush="#86EFAC" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="✓ 自动加入开机自启" FontSize="11.5" FontWeight="SemiBold" Foreground="#15803D" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- 卡片 1：身份与远程控制设置 -->
+                    <Border Background="White" BorderBrush="#DCE3EE" BorderThickness="1" CornerRadius="10" Padding="15,12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="1. 身份与控制设置" FontSize="14" FontWeight="SemiBold" Foreground="#1E293B" VerticalAlignment="Center" />
+                                <Button x:Name="ResetIdentityButton"
+                                        Grid.Column="1"
+                                        Content="重新读取飞秋/计算机名"
+                                        Padding="10,3"
+                                        FontSize="11.5"
+                                        Style="{StaticResource SetupSecondaryButton}"
+                                        Click="ResetIdentity_Click" />
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.25*" />
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="账户名（局域网显示名称）" FontSize="12.5" Foreground="#475569" />
+                                        <TextBlock x:Name="UsernameSourceText"
+                                                   Text="优先读取飞秋昵称"
+                                                   FontSize="11.5"
+                                                   Foreground="#3F51B5"
+                                                   HorizontalAlignment="Right" />
+                                    </DockPanel>
+                                    <TextBox x:Name="UsernameBox" Style="{StaticResource SetupInputBox}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="连接密码（控制口令）" FontSize="12.5" Foreground="#475569" />
+                                        <TextBlock Text="默认 Admin" FontSize="11.5" Foreground="#64748B" HorizontalAlignment="Right" />
+                                    </DockPanel>
+                                    <TextBox x:Name="PasswordInputBox" Style="{StaticResource SetupInputBox}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <WrapPanel Margin="0,6,0,0">
+                                <CheckBox x:Name="AllowRemoteCheck"
+                                          Style="{StaticResource OptionCheckBox}"
+                                          IsChecked="True"
+                                          Content="允许其他设备远程控制本机（可控制）" />
+                                <CheckBox x:Name="AutoHideCheck"
+                                          Style="{StaticResource OptionCheckBox}"
+                                          IsChecked="True"
+                                          Content="启动后自动最小化隐藏到系统托盘" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 卡片 2：执行路径与保存位置 -->
+                    <Border Background="White" BorderBrush="#DCE3EE" BorderThickness="1" CornerRadius="10" Padding="15,12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="2. 本机执行脚本与保存路径" FontSize="14" FontWeight="SemiBold" Foreground="#1E293B" Margin="0,0,0,8" />
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="重启应用路径（可选）" Style="{StaticResource FieldLabelText}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="AppPathBox" Style="{StaticResource SetupInputBox}" />
+                                        <Button Grid.Column="1" Content="浏览" Margin="6,0,0,0" Style="{StaticResource SetupSecondaryButton}" Click="BrowseAppPath_Click" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="本地 BAT 脚本路径（可选）" Style="{StaticResource FieldLabelText}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="BatPathBox" Style="{StaticResource SetupInputBox}" />
+                                        <Button Grid.Column="1" Content="浏览" Margin="6,0,0,0" Style="{StaticResource SetupSecondaryButton}" Click="BrowseBatPath_Click" />
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="运行日志保存目录" Style="{StaticResource FieldLabelText}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="LogFolderBox" Style="{StaticResource SetupInputBox}" />
+                                        <Button Grid.Column="1" Content="浏览" Margin="6,0,0,0" Style="{StaticResource SetupSecondaryButton}" Click="BrowseLogFolder_Click" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="文件分发接收目录" Style="{StaticResource FieldLabelText}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="DistributionFolderBox" Style="{StaticResource SetupInputBox}" />
+                                        <Button Grid.Column="1" Content="浏览" Margin="6,0,0,0" Style="{StaticResource SetupSecondaryButton}" Click="BrowseDistributionFolder_Click" />
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 卡片 3：安装目录与清理选项 -->
+                    <Border Background="White" BorderBrush="#DCE3EE" BorderThickness="1" CornerRadius="10" Padding="15,12">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="3. 程序安装位置与环境清理" FontSize="14" FontWeight="SemiBold" Foreground="#1E293B" />
+                                <TextBlock x:Name="InstallDirLockHint"
+                                           Grid.Column="1"
+                                           Text="已锁定原安装目录以确保单版本覆盖升级"
+                                           FontSize="11.5"
+                                           Foreground="#3F51B5"
+                                           Visibility="Collapsed" />
+                            </Grid>
+
+                            <Grid Margin="0,7,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="InstallDirBox" Style="{StaticResource SetupInputBox}" />
+                                <Button x:Name="BrowseDirButton"
+                                        Grid.Column="1"
+                                        Content="浏览..."
+                                        Margin="6,0,0,0"
+                                        Style="{StaticResource SetupSecondaryButton}"
+                                        Click="BrowseDir_Click" />
+                            </Grid>
+
+                            <WrapPanel>
+                                <CheckBox x:Name="DesktopShortcutCheck"
+                                          Style="{StaticResource OptionCheckBox}"
+                                          IsChecked="True"
+                                          Content="创建桌面与开始菜单快捷方式" />
+                                <CheckBox x:Name="CleanLegacyCheck"
+                                          Style="{StaticResource OptionCheckBox}"
+                                          IsChecked="True"
+                                          Content="自动清理本机散落的旧版免安装文件与失效启动项" />
+                            </WrapPanel>
+
+                            <TextBlock x:Name="LegacyDetectedHintText"
+                                       FontSize="11.5"
+                                       Foreground="#B45309"
+                                       Margin="0,5,0,0"
+                                       TextWrapping="Wrap"
+                                       Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 视图 2：卸载确认页 -->
+            <Border x:Name="UninstallConfirmPage"
+                    Visibility="Collapsed"
+                    Background="White"
+                    BorderBrush="#DCE3EE"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="24">
+                <StackPanel>
+                    <TextBlock Text="确认卸载《局域网控制工具》" FontSize="18" FontWeight="SemiBold" Foreground="#1E293B" />
+                    <TextBlock x:Name="UninstallInfoText"
+                               FontSize="13.5"
+                               Foreground="#475569"
+                               LineHeight="22"
+                               TextWrapping="Wrap"
+                               Margin="0,12,0,18" />
+
+                    <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,16">
+                        <TextBlock Text="提示：如果您准备更新软件版本，无需先执行卸载；直接运行新版安装包即可自动完成覆盖升级并保留原有设置。"
+                                   FontSize="12.5"
+                                   Foreground="#92400E"
+                                   TextWrapping="Wrap" />
+                    </Border>
+
+                    <CheckBox x:Name="PurgeUserDataCheck"
+                              Style="{StaticResource OptionCheckBox}"
+                              IsChecked="False"
+                              Content="同时删除本机保存的个人配置、已知设备列表与运行日志（默认保留）" />
+                </StackPanel>
+            </Border>
+
+            <!-- 视图 3：执行进度页 -->
+            <Border x:Name="ProgressPage"
+                    Visibility="Collapsed"
+                    Background="White"
+                    BorderBrush="#DCE3EE"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="24">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel>
+                        <TextBlock x:Name="ProgressStageText" Text="正在准备安装环境…" FontSize="15.5" FontWeight="SemiBold" Foreground="#1E293B" />
+                        <ProgressBar x:Name="InstallProgressBar"
+                                     Height="10"
+                                     Minimum="0"
+                                     Maximum="100"
+                                     Value="0"
+                                     Foreground="#3F51B5"
+                                     Background="#E2E8F0"
+                                     Margin="0,12,0,6" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="1" Text="执行日志" FontSize="12.5" Foreground="#64748B" Margin="0,10,0,6" />
+                    <TextBox x:Name="ProgressLogBox"
+                             Grid.Row="2"
+                             IsReadOnly="True"
+                             FontFamily="Consolas, Microsoft YaHei UI"
+                             FontSize="12"
+                             Foreground="#334155"
+                             Background="#F8FAFC"
+                             BorderBrush="#E2E8F0"
+                             Padding="10"
+                             VerticalScrollBarVisibility="Auto"
+                             TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+
+            <!-- 视图 4：完成页 -->
+            <Border x:Name="CompletePage"
+                    Visibility="Collapsed"
+                    Background="White"
+                    BorderBrush="#DCE3EE"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="28">
+                <StackPanel VerticalAlignment="Center">
+                    <Border Width="54" Height="54" CornerRadius="27" Background="#DCFCE7" HorizontalAlignment="Left" Margin="0,0,0,14">
+                        <TextBlock Text="✓" FontSize="28" FontWeight="Bold" Foreground="#15803D" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock x:Name="CompleteTitleText" Text="安装已完成" FontSize="19" FontWeight="SemiBold" Foreground="#1E293B" />
+                    <TextBlock x:Name="CompleteSummaryText"
+                               FontSize="13.5"
+                               Foreground="#475569"
+                               LineHeight="22"
+                               TextWrapping="Wrap"
+                               Margin="0,10,0,18" />
+                    <CheckBox x:Name="LaunchNowCheck"
+                              Style="{StaticResource OptionCheckBox}"
+                              IsChecked="True"
+                              Content="关闭向导后立即运行《局域网控制工具》（已开启自动最小化至托盘将静默驻留）" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 底部操作栏 -->
+        <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="22,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="FooterHintText"
+                           Text="安装过程自动加入开机自启与系统防火墙放行 · 支持 /S 静默安装"
+                           FontSize="12"
+                           Foreground="#64748B"
+                           VerticalAlignment="Center" />
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="CancelButton"
+                            Content="取消"
+                            Margin="0,0,10,0"
+                            Style="{StaticResource SetupSecondaryButton}"
+                            Padding="18,8"
+                            Click="Cancel_Click" />
+                    <Button x:Name="PrimaryActionButton"
+                            Content="立即安装"
+                            Style="{StaticResource SetupPrimaryButton}"
+                            Click="PrimaryAction_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,5 +1,8 @@
+using LanControlShared;
 using System;
 using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
@@ -31,6 +34,12 @@ namespace LanControlWpf
 
         protected override void OnStartup(StartupEventArgs e)
         {
+            if (RedirectOrBlockUninstalledCopy(e.Args))
+            {
+                Shutdown(0);
+                return;
+            }
+
             if (!TryAcquireSingleInstance())
             {
                 SignalExistingInstance();
@@ -43,6 +52,77 @@ namespace LanControlWpf
             MainWindow = window;
             StartActivationListeners(window);
             window.Show();
+        }
+
+        static bool RedirectOrBlockUninstalledCopy(string[] args)
+        {
+            if (Debugger.IsAttached)
+                return false;
+
+            if (args != null && args.Any(a =>
+                    string.Equals(a, "--portable", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(a, "/portable", StringComparison.OrdinalIgnoreCase)))
+            {
+                return false;
+            }
+
+            string installDir, installedExePath, installedVersion;
+            if (!AppMetadata.TryGetInstalledInfo(out installDir, out installedExePath, out installedVersion))
+                return false;
+
+            string currentExePath;
+            try
+            {
+                currentExePath = Process.GetCurrentProcess().MainModule.FileName;
+            }
+            catch
+            {
+                currentExePath = System.Reflection.Assembly.GetExecutingAssembly().Location;
+            }
+
+            if (AppMetadata.PathsEqual(currentExePath, installedExePath))
+                return false;
+
+            var isAutoStart = args != null && args.Any(a =>
+                string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(a, "/autostart", StringComparison.OrdinalIgnoreCase));
+
+            var cmp = AppMetadata.CompareVersions(AppMetadata.Version, installedVersion);
+            if (cmp <= 0)
+            {
+                if (!isAutoStart)
+                {
+                    System.Windows.MessageBox.Show(
+                        "检测到本机已安装《" + AppMetadata.ProductName + "》v" + installedVersion + "：\n" +
+                        installDir + "\n\n" +
+                        "为避免本机同时存在多个不同版本，已为您自动切换并启动标准安装版程序；当前位置的旧版程序文件夹可直接删除。",
+                        AppMetadata.ProductName + " - 多版本保护",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                }
+
+                try
+                {
+                    Process.Start(new ProcessStartInfo(installedExePath)
+                    {
+                        WorkingDirectory = installDir,
+                        UseShellExecute = true
+                    });
+                }
+                catch
+                {
+                }
+                return true;
+            }
+
+            System.Windows.MessageBox.Show(
+                "检测到本机已安装《" + AppMetadata.ProductName + "》v" + installedVersion + "（位于 " + installDir + "），\n" +
+                "而当前运行的是未安装的独立文件（v" + AppMetadata.Version + "）。\n\n" +
+                "请运行安装包 " + AppMetadata.SetupExeName + " 进行就地覆盖升级，避免产生多个不同版本。",
+                AppMetadata.ProductName + " - 请使用安装包升级",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return true;
         }
 
         protected override void OnExit(ExitEventArgs e)
